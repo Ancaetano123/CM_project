@@ -152,6 +152,15 @@ static bool isStopPacket(const RxPacket& rx, bool parsed, const PktHeader& h, ui
   g_abort = true;
   return true;
 }
+// "stop" typed after the START but before the test began: the other board is still waiting on the
+// rendezvous settings until shortly before T0. Tell it, if the duty cycle lets us speak in time.
+static void stopBeforeT0(uint16_t run, uint64_t t0) {
+  uint64_t at = txAllowedAtUs();
+  if (at < halNowUs()) at = halNowUs();
+  const uint32_t toa = loraToaUs(g_cur.sf, g_cur.bwHz, g_cur.cr, PKT_MIN_LEN);
+  if (at + toa + 500000 < t0) sendStop(run);
+  else halLog("# too late to tell the other board (duty cycle pause): type stop there too, or let its test run out");
+}
 
 // =====================================================================================================
 // SWEEP: the transmitter sends n numbered packets on every setting, the receiver logs what arrives.
@@ -322,7 +331,7 @@ static void adrNode(const Plan& p, uint64_t t0) {
   uint8_t sf = 12, misses = 0;
   uint16_t seq = 0;
   uint64_t tSend = t0 + 500000;
-  while (!g_abort && tSend + 3000000 < tEnd) {
+  while (!g_abort && tSend + ADR_QUIET_END_US < tEnd) {
     c.sf = sf;
     if (!setRadio(c, false) || !waitUntil(tSend)) break;
     PktHeader h = {PKT_ADR_DATA, halNodeId(), p.run, 0, seq, g_cur.pwrDbm, (int8_t)sf, 0};
@@ -384,7 +393,9 @@ static void adrGateway(const Plan& p, uint64_t t0) {
     // has given up on this setting and is about to try SF12. Be there before it does.
     const uint64_t nextDue = lastHeard - loraToaUs(lastSf, c.bwHz, c.cr, p.len[0]) + adrPeriodUs(p, lastSf, c.bwHz, c.cr);
     uint64_t giveUp = nextDue + adrPeriodUs(p, sf, c.bwHz, c.cr) + loraToaUs(sf, c.bwHz, c.cr, p.len[0]) + 400000;
-    if (sf == 12 || giveUp > tEnd) giveUp = tEnd;
+    // The node sends nothing in the last ADR_QUIET_END_US of the session, so silence there is not a lost link.
+    const bool nodeDone = nextDue + ADR_QUIET_END_US + 300000 >= tEnd;
+    if (sf == 12 || nodeDone || giveUp > tEnd) giveUp = tEnd;
     const int w = waitPacket(giveUp, &rx);
     if (w < 0) break;
     if (w == 0) {
@@ -501,7 +512,9 @@ static void startTest(Plan& p) {
   const uint32_t toaAck   = loraToaUs(g_rdv.sf, g_rdv.bwHz, g_rdv.cr, PKT_MIN_LEN);
   const uint64_t pace     = (uint64_t)toaStart * 1000 / BANDS[rb].dcPermille;   // earliest second START
   const uint64_t ackWin   = toaAck + 700000;
-  const uint64_t toT0     = pace + toaStart + ackWin + 800000;                  // from the end of the first START
+  // Time from the end of the first START to T0. The packet carries it in steps of 10 ms, so use a whole
+  // number of steps: both ends must count exactly the same time.
+  const uint64_t toT0     = ((pace + toaStart + ackWin + 800000) / 10000 + 1) * 10000;
 
   uint64_t okAt = txAllowedAtUs();
   if (okAt > halNowUs()) {
@@ -514,8 +527,13 @@ static void startTest(Plan& p) {
 
   uint8_t pkt[START_LEN];
   startEncode(p, count, (uint32_t)toT0, halNodeId(), pkt);
+  const uint64_t tCall = halNowUs();
   const TxResult r1 = sendPacket(pkt, START_LEN);
   const uint64_t t0 = r1.tDoneUs + toT0;
+  // How long the radio needs to get a packet on the air (measured on this START, used for the second one).
+  int64_t lag = (int64_t)r1.tDoneUs - (int64_t)(tCall + toaStart);
+  if (lag < 0) lag = 0;
+  if (lag > 20000) lag = 20000;
   listenAgain();
 
   // wait for the ACK; send the START a second time if none came
@@ -536,15 +554,19 @@ static void startTest(Plan& p) {
     }
     if (acked || g_abort || attempt == 2) break;
     if (!waitUntil(r1.tStartUs + pace)) break;             // duty cycle pause before the second START
-    const int64_t left = (int64_t)t0 - (int64_t)(halNowUs() + toaStart);
+    // Time left at the end of the second START, again as a whole number of 10 ms steps:
+    // round it down and begin the packet that little bit later.
+    int64_t left = (int64_t)t0 - (int64_t)(halNowUs() + 5000 + lag + toaStart);
     if (left < 1000000) break;
+    left -= left % 10000;
+    if (!waitUntil((uint64_t)((int64_t)t0 - left - (int64_t)toaStart - lag))) break;
     startEncode(p, count, (uint32_t)left, halNodeId(), pkt);
     sendPacket(pkt, START_LEN);
     listenAgain();
   }
-  if (g_abort) { halLog("RUN,stopped,%u", p.run); g_abort = false; setRadio(g_rdv, true); return; }
+  if (g_abort) { stopBeforeT0(p.run, t0); halLog("RUN,stopped,%u", p.run); g_abort = false; setRadio(g_rdv, true); return; }
   if (!acked) halLog("# no ACK heard (normal with to=0). The test runs anyway; type stop if the other board is not there.");
-  if (!waitUntil(t0 - 100000)) { halLog("RUN,stopped,%u", p.run); g_abort = false; setRadio(g_rdv, true); return; }
+  if (!waitUntil(t0 - 100000)) { stopBeforeT0(p.run, t0); halLog("RUN,stopped,%u", p.run); g_abort = false; setRadio(g_rdv, true); return; }
   runTest(p, count, t0, !p.rev, false);
 }
 
@@ -583,6 +605,12 @@ static void joinTest(const RxPacket& first) {
     if (rx.crcOk && startDecode(rx.data, rx.len, &again, &c2, &left, &s2) && again.run == p.run && s2 == src) {
       t0 = rx.tUs + left;
       if (forMe && !asShadow) sendAck(p.run, src, rx);
+    }
+    PktHeader h;
+    if (isStopPacket(rx, pktParse(rx.data, rx.len, &h), h, p.run)) {   // called off before it began
+      halLog("RUN,stopped,%u", p.run);
+      g_abort = false;
+      return;
     }
   }
   runTest(p, count, t0, p.rev, asShadow);
@@ -647,7 +675,7 @@ static void printHelp() {
   halLog("#   ping <settings> to=<node>  like run, but every packet is answered (round-trip time)");
   halLog("#   adr  to=<node> time=300    self-adapting link for 300 s");
   halLog("#   plan <settings>            show the timetable of a run without sending anything");
-  halLog("#   shadow sf=9 pwr=10 every=2 arm this board as interferer for the next sweep it hears; 'shadow off'");
+  halLog("#   shadow pwr=8 every=2 [sf=7] [off=100]  make this board an interferer for every sweep it hears; 'shadow off' ends it");
   halLog("#   stop                       end the running test on this board");
   halLog("#   info | id <n> | pwr <dBm> | lna 0|1 | rdv <sf> | beep 0|1");
   halLog("# Settings: sf=7-12  bw=125,250  cr=5,8  pwr=14,10  len=20  n=40  freq=869.525  dc=10  to=2  rev=1");
@@ -735,7 +763,7 @@ static void handleCommand(char* line) {
     }
     if ((s.sf != 0 && (s.sf < 7 || s.sf > 12)) || s.every < 1 || s.pwr > MAX_PWR_DBM) { halLog("ERR,shadow: sf 7 to 12 (or leave out for 'same'), every >= 1, pwr <= %d", MAX_PWR_DBM); return; }
     g_shadow = s;
-    halLog("# shadow armed: this board will transmit on every %u. packet of the next sweep it hears (sf=%u, 0 = same; pwr=%d dBm; off=%ld ms)",
+    halLog("# shadow armed until 'shadow off': this board transmits on top of every %u. packet of each sweep it hears (sf=%u, 0 = same; pwr=%d dBm; off=%ld ms)",
            s.every, s.sf, clampPwr(s.pwr), (long)s.offMs);
   }
   else if (!strcmp(line, "plan") || !strcmp(line, "run") || !strcmp(line, "ping") || !strcmp(line, "adr")) {

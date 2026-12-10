@@ -1,0 +1,5 @@
+pc_time,node,site,text
+2000-01-01T00:00:02.003,1,SIMULATED_adr,"start,4609,adr,to=3,rev=1,slots=1,duration_s=640.0,begins_in_s=22.4"
+2000-01-01T00:00:04.809,1,SIMULATED_adr,"ack,4609,from=3,rssi_dbm=-44.5,snr_db=12.00,peer_rssi_dbm=-37,peer_snr_db=12.25"
+2000-01-01T00:00:24.321,1,SIMULATED_adr,"begin,4609,adr,receive,slots=1,n=640,duration_s=640.0"
+2000-01-01T00:11:04.574,1,SIMULATED_adr,"end,4609"

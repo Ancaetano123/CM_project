@@ -2,7 +2,7 @@
 // One program for both boards. The board is chosen by the environment in platformio.ini.
 #pragma once
 
-#define FW_VERSION "1.0"
+#define FW_VERSION "1.1"
 
 // ---- rendezvous settings -----------------------------------------------------------------------
 // Every idle board listens with these settings. A test always starts with a START packet sent
@@ -26,6 +26,7 @@
 #define ADR_HYST_DB       2      // extra margin asked before moving to a faster setting
 #define ADR_HISTORY       3      // number of recent SNR values looked at
 #define ADR_MIN_PERIOD_MS 1500   // shortest time between two uplinks
+#define ADR_QUIET_END_US  3000000ULL  // the node sends no new packet in the last 3 s of a session
 
 // ---- Heltec V4 hardware ----------------------------------------------------------------------------
 // Front end chip between the SX1262 and the antenna:

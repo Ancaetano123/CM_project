@@ -1,0 +1,13 @@
+pc_time,node,site,text
+2000-01-01T00:00:03.003,1,SIMULATED_collision,"start,4609,sweep,to=2,rev=0,slots=4,duration_s=195.1,begins_in_s=22.4"
+2000-01-01T00:00:05.809,1,SIMULATED_collision,"ack,4609,from=2,rssi_dbm=-93.5,snr_db=12.00,peer_rssi_dbm=-92,peer_snr_db=12.50"
+2000-01-01T00:00:25.321,1,SIMULATED_collision,"begin,4609,sweep,transmit,slots=4,n=40,duration_s=195.1"
+2000-01-01T00:03:40.708,1,SIMULATED_collision,"end,4609"
+2000-01-01T00:06:42.003,1,SIMULATED_collision,"start,4610,sweep,to=2,rev=0,slots=2,duration_s=223.2,begins_in_s=22.4"
+2000-01-01T00:06:44.809,1,SIMULATED_collision,"ack,4610,from=2,rssi_dbm=-89.5,snr_db=12.25,peer_rssi_dbm=-90,peer_snr_db=12.25"
+2000-01-01T00:07:04.321,1,SIMULATED_collision,"begin,4610,sweep,transmit,slots=2,n=40,duration_s=223.2"
+2000-01-01T00:10:47.785,1,SIMULATED_collision,"end,4610"
+2000-01-01T00:11:42.003,1,SIMULATED_collision,"start,4611,sweep,to=2,rev=0,slots=1,duration_s=56.0,begins_in_s=22.4"
+2000-01-01T00:11:44.809,1,SIMULATED_collision,"ack,4611,from=2,rssi_dbm=-91.5,snr_db=12.00,peer_rssi_dbm=-92,peer_snr_db=12.50"
+2000-01-01T00:12:04.321,1,SIMULATED_collision,"begin,4611,sweep,transmit,slots=1,n=30,duration_s=56.0"
+2000-01-01T00:13:00.575,1,SIMULATED_collision,"end,4611"

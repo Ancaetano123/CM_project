@@ -1,0 +1,10 @@
+pc_time,node,site,text
+2000-01-01T00:00:04.651,2,SIMULATED_collision,"join,4609,sweep,from=1,rssi_dbm=-91.5,snr_db=12.50,begins_in_s=20.8"
+2000-01-01T00:00:25.021,2,SIMULATED_collision,"begin,4609,sweep,receive,slots=4,n=40,duration_s=195.1"
+2000-01-01T00:03:40.707,2,SIMULATED_collision,"end,4609"
+2000-01-01T00:06:43.651,2,SIMULATED_collision,"join,4610,sweep,from=1,rssi_dbm=-90.0,snr_db=12.25,begins_in_s=20.8"
+2000-01-01T00:07:04.021,2,SIMULATED_collision,"begin,4610,sweep,receive,slots=2,n=40,duration_s=223.2"
+2000-01-01T00:10:47.784,2,SIMULATED_collision,"end,4610"
+2000-01-01T00:11:43.651,2,SIMULATED_collision,"join,4611,sweep,from=1,rssi_dbm=-92.0,snr_db=12.50,begins_in_s=20.8"
+2000-01-01T00:12:04.021,2,SIMULATED_collision,"begin,4611,sweep,receive,slots=1,n=30,duration_s=56.0"
+2000-01-01T00:13:00.574,2,SIMULATED_collision,"end,4611"

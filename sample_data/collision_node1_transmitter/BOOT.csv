@@ -1,0 +1,2 @@
+pc_time,node,site,text
+2000-01-01T00:00:00.100,1,SIMULATED_collision,"fw=1.1,id=1,board=heltec_v4,radiolib=sim,radio=ok,code=0,SIMULATED=1"

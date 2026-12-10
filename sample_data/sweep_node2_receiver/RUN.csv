@@ -1,0 +1,10 @@
+pc_time,node,site,text
+2000-01-01T00:00:04.651,2,SIMULATED_sweep,"join,4609,sweep,from=1,rssi_dbm=-117.0,snr_db=-8.50,begins_in_s=20.8"
+2000-01-01T00:00:25.021,2,SIMULATED_sweep,"begin,4609,sweep,receive,slots=12,n=40,duration_s=1653.9"
+2000-01-01T00:27:59.469,2,SIMULATED_sweep,"end,4609"
+2000-01-01T00:28:41.651,2,SIMULATED_sweep,"join,4610,ping,from=1,rssi_dbm=-116.0,snr_db=-11.25,begins_in_s=20.8"
+2000-01-01T00:29:02.021,2,SIMULATED_sweep,"begin,4610,ping,receive,slots=3,n=20,duration_s=197.9"
+2000-01-01T00:32:20.430,2,SIMULATED_sweep,"end,4610"
+2000-01-01T00:34:41.651,2,SIMULATED_sweep,"join,4611,sweep,from=1,rssi_dbm=-115.5,snr_db=-8.00,begins_in_s=20.8"
+2000-01-01T00:35:02.021,2,SIMULATED_sweep,"begin,4611,sweep,receive,slots=8,n=40,duration_s=1386.0"
+2000-01-01T00:58:08.578,2,SIMULATED_sweep,"end,4611"

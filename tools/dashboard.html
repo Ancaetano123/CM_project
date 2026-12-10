@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LoRa test bench</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#1c2430; --soft:#5d6b7c; --line:#d9dfe7; --bg:#f4f6f9; --card:#ffffff; --ok:#1a7f4b; --bad:#c0392b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; }
+  header .who { color:var(--soft); }
+  #state { margin-left:auto; font-weight:600; }
+  main { display:grid; grid-template-columns: 2fr 1fr; gap:14px; padding:14px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card h2 { font-size:13px; font-weight:600; color:var(--soft); margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; }
+  .nums { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+  .num b { display:block; font-size:26px; font-variant-numeric: tabular-nums; }
+  .num span { color:var(--soft); font-size:12px; }
+  canvas { width:100%; height:230px; display:block; }
+  #sfChart { height:120px; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric: tabular-nums; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:center; font-size:13px; }
+  th { background:#eef1f5; font-weight:600; }
+  td.none { color:#aab4c0; }
+  #log { font:12px/1.45 ui-monospace, Consolas, monospace; white-space:pre; overflow:auto; height:220px; background:#10161d; color:#d6dee8; border-radius:6px; padding:8px 10px; }
+  form { display:flex; gap:8px; margin-top:8px; }
+  input[type=text] { flex:1; font:14px ui-monospace, Consolas, monospace; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  button { font:14px system-ui, sans-serif; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:#eef1f5; cursor:pointer; }
+  button:hover { background:#e2e7ee; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--soft); margin-top:6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .hint { color:var(--soft); font-size:12px; margin-top:6px; }
+  #replay { display:none; background:#fff3cd; color:#664d03; padding:4px 20px; font-size:13px; border-bottom:1px solid #ffe69c; }
+</style>
+</head>
+<body>
+<div id="replay">Replay of a saved log, not a live board.</div>
+<header>
+  <h1>LoRa test bench</h1>
+  <span class="who" id="who">node ?</span>
+  <span id="state">waiting for the board</span>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <div class="nums">
+        <div class="num"><b id="nSnr">–</b><span>last SNR, dB</span></div>
+        <div class="num"><b id="nRssi">–</b><span>last RSSI, dBm</span></div>
+        <div class="num"><b id="nOk">0</b><span>packets received</span></div>
+        <div class="num"><b id="nBad">0</b><span>failed checksum</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Signal-to-noise ratio of each received packet</h2>
+      <canvas id="snrChart"></canvas>
+      <div class="legend" id="legend"></div>
+      <div class="hint">Dashed line: lowest SNR the radio can still decode at the spreading factor in use. A cross is a packet that failed its checksum.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Spreading factor in use</h2>
+      <canvas id="sfChart"></canvas>
+      <div class="hint" id="airHint"></div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <h2>Packets received per setting (latest test)</h2>
+      <table id="grid"></table>
+      <div class="hint">Received / sent. Filled in when a slot of a sweep ends.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Board output</h2>
+      <div id="log"></div>
+      <form id="cmdForm">
+        <input type="text" id="cmd" placeholder="command for the board, e.g. hello" autocomplete="off">
+        <button type="submit">Send</button>
+        <button type="button" id="stopBtn">stop</button>
+      </form>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+// One colour per spreading factor (colour-blind safe set).
+const SF_COLOR = {7:"#0072B2", 8:"#56B4E9", 9:"#009E73", 10:"#E69F00", 11:"#D55E00", 12:"#CC79A7"};
+const SNR_LIMIT = {7:-7.5, 8:-10, 9:-12.5, 10:-15, 11:-17.5, 12:-20};
+const MAX_POINTS = 600;
+
+let points = [];          // {t, snr, rssi, sf, ok}
+let grid = {};            // "sf,bw" -> {ok, n}
+let logLines = [];
+let nOk = 0, nBad = 0, currentRun = null, bwNow = 125000;
+
+document.getElementById("legend").innerHTML =
+  Object.keys(SF_COLOR).map(sf => `<span><i style="background:${SF_COLOR[sf]}"></i>SF${sf}</span>`).join("");
+
+// Time on air in ms (same formula as firmware/src/lora_math.h).
+function toaMs(sf, bwHz, cr, len) {
+  const sym = Math.pow(2, sf) / bwHz * 1000;
+  const ldro = sym >= 16 ? 2 : 0;
+  const bits = Math.max(8 * len + 16 - 4 * sf + 8 + 20, 0);
+  const coded = Math.ceil(bits / (4 * (sf - ldro))) * cr;
+  return (8 + 4.25 + 8 + coded) * sym;
+}
+
+function addPoint(t, snr, rssi, sf, ok) {
+  points.push({t, snr, rssi, sf, ok});
+  if (points.length > MAX_POINTS) points.shift();
+  if (ok) nOk++; else nBad++;
+  document.getElementById("nSnr").textContent = snr.toFixed(1);
+  document.getElementById("nRssi").textContent = rssi.toFixed(0);
+  document.getElementById("nOk").textContent = nOk;
+  document.getElementById("nBad").textContent = nBad;
+  const now = toaMs(sf, bwNow, 5, 20), slow = toaMs(12, bwNow, 5, 20);
+  document.getElementById("airHint").textContent = sf === 12
+    ? `A 20-byte packet takes ${slow.toFixed(0)} ms on air at SF12 (${bwNow / 1000} kHz).`
+    : `A 20-byte packet takes ${now.toFixed(0)} ms on air at SF${sf} and ${slow.toFixed(0)} ms at SF12 (${bwNow / 1000} kHz).`;
+}
+
+function setState(text) { document.getElementById("state").textContent = text; }
+
+function handle(pcTime, line) {
+  const t = Date.parse(pcTime);
+  const f = line.split(",");
+  logLines.push(pcTime.slice(11, 19) + "  " + line);
+  if (logLines.length > 200) logLines.shift();
+  switch (f[0]) {
+    case "RX":            // RX,t_us,run,slot,type,src,cfg,seq,sf,bw_hz,cr,len,rssi,snr,ferr,crc_ok,bit_err,tx_pwr
+      bwNow = +f[9];
+      if (f[4] !== "stop") addPoint(t, +f[13], +f[12], +f[8], f[15] === "1");
+      break;
+    case "ADR":           // ADR,t_us,run,role,seq,sf,event,rssi,snr,peer_rssi,peer_snr,next_sf
+      if (f[6] === "uplink") addPoint(t, +f[8], +f[7], +f[5], true);
+      else if (f[6] === "acked") addPoint(t, +f[10], +f[9], +f[5], true);
+      if (f[6] === "fallback" || f[6] === "no_answer") setState("adaptive link: no contact, going to SF" + f[11]);
+      else setState("adaptive link: SF" + f[5] + ", next SF" + f[11]);
+      break;
+    case "SLOT":          // SLOT,run,slot,role,sf,bw_hz,cr,pwr,len,n,toa_us,period_us,ok,crc_fail
+      if (f[3] === "rx" || f[3] === "ping") {
+        if (currentRun !== f[1]) { currentRun = f[1]; grid = {}; }
+        const key = f[4] + "," + f[5];
+        const g = grid[key] || {ok:0, n:0};
+        g.ok += +f[12]; g.n += +f[9];
+        grid[key] = g;
+        drawGrid();
+      }
+      break;
+    case "RUN":
+      if (f[1] === "start") setState(`starting ${f[3]} (begins in ${(f[8] || "").replace("begins_in_s=", "")} s)`);
+      else if (f[1] === "join") setState(`joining ${f[3]} from node ${(f[4] || "").replace("from=", "")}`);
+      else if (f[1] === "begin") { setState(`${f[3]}: ${f[4]}`); if (f[4] !== "transmit") { nOk = 0; nBad = 0; } }
+      else if (f[1] === "end") setState("idle (last test finished)");
+      else if (f[1] === "stopped") setState("idle (last test stopped)");
+      break;
+    case "HELLO":
+      setState(f[1] === "none" ? "hello: nobody answered" : `hello: node ${f[1]} answered, SNR ${f[4]} dB`);
+      break;
+    case "ERR":
+      setState("error: " + f.slice(1).join(","));
+      break;
+  }
+}
+
+// ---- drawing ------------------------------------------------------------------------------------
+function fit(canvas) {
+  const r = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
+  const c = canvas.getContext("2d");
+  c.setTransform(d, 0, 0, d, 0, 0);
+  return {c, w: r.width, h: r.height};
+}
+
+function timeAxis(c, x0, x1, yBase, tMin, tMax) {
+  c.fillStyle = "#5d6b7c"; c.font = "11px system-ui, sans-serif";
+  for (let i = 0; i <= 4; i++) {
+    const t = tMin + (tMax - tMin) * i / 4, x = x0 + (x1 - x0) * i / 4;
+    c.textAlign = i === 0 ? "left" : (i === 4 ? "right" : "center");
+    c.fillText(new Date(t).toLocaleTimeString([], {hour12:false}), x, yBase + 14);
+  }
+}
+
+function drawSnr() {
+  const {c, w, h} = fit(document.getElementById("snrChart"));
+  const L = 42, R = 10, T = 8, B = 22, yMin = -25, yMax = 15;
+  const X = t => L + (w - L - R) * (points.length < 2 ? 0.5 : (t - points[0].t) / Math.max(points[points.length - 1].t - points[0].t, 1));
+  const Y = v => T + (h - T - B) * (1 - (Math.min(Math.max(v, yMin), yMax) - yMin) / (yMax - yMin));
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = "#e6eaf0"; c.fillStyle = "#5d6b7c"; c.font = "11px system-ui, sans-serif"; c.textAlign = "right"; c.lineWidth = 1;
+  for (let v = yMin; v <= yMax; v += 5) {
+    c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke();
+    c.fillText(v + " dB", L - 6, Y(v) + 4);
+  }
+  if (!points.length) return;
+  const last = points[points.length - 1];
+  c.setLineDash([5, 4]); c.strokeStyle = SF_COLOR[last.sf] || "#888";
+  c.beginPath(); c.moveTo(L, Y(SNR_LIMIT[last.sf])); c.lineTo(w - R, Y(SNR_LIMIT[last.sf])); c.stroke();
+  c.setLineDash([]);
+  for (const p of points) {
+    const x = X(p.t), y = Y(p.snr);
+    c.strokeStyle = c.fillStyle = SF_COLOR[p.sf] || "#888";
+    if (p.ok) { c.beginPath(); c.arc(x, y, 2.6, 0, 6.3); c.fill(); }
+    else { c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 3, y - 3); c.lineTo(x + 3, y + 3); c.moveTo(x + 3, y - 3); c.lineTo(x - 3, y + 3); c.stroke(); c.lineWidth = 1; }
+  }
+  timeAxis(c, L, w - R, h - B, points[0].t, last.t);
+}
+
+function drawSf() {
+  const {c, w, h} = fit(document.getElementById("sfChart"));
+  const L = 42, R = 10, T = 8, B = 22;
+  c.clearRect(0, 0, w, h);
+  const Y = sf => T + (h - T - B) * (1 - (sf - 7) / 5);
+  c.fillStyle = "#5d6b7c"; c.font = "11px system-ui, sans-serif"; c.textAlign = "right"; c.strokeStyle = "#e6eaf0";
+  for (let sf = 7; sf <= 12; sf++) {
+    c.beginPath(); c.moveTo(L, Y(sf)); c.lineTo(w - R, Y(sf)); c.stroke();
+    c.fillText("SF" + sf, L - 6, Y(sf) + 4);
+  }
+  if (points.length < 2) return;
+  const t0 = points[0].t, t1 = points[points.length - 1].t;
+  const X = t => L + (w - L - R) * (t - t0) / Math.max(t1 - t0, 1);
+  c.lineWidth = 2;
+  for (let i = 1; i < points.length; i++) {             // step line, coloured by spreading factor
+    const a = points[i - 1], b = points[i];
+    c.strokeStyle = SF_COLOR[a.sf] || "#888";
+    c.beginPath(); c.moveTo(X(a.t), Y(a.sf)); c.lineTo(X(b.t), Y(a.sf)); c.lineTo(X(b.t), Y(b.sf)); c.stroke();
+  }
+  c.lineWidth = 1;
+  timeAxis(c, L, w - R, h - B, t0, t1);
+}
+
+function drawGrid() {
+  const bws = [125000, 250000, 500000];
+  let html = "<tr><th></th>" + bws.map(b => `<th>${b / 1000} kHz</th>`).join("") + "</tr>";
+  for (let sf = 7; sf <= 12; sf++) {
+    html += `<tr><th>SF${sf}</th>`;
+    for (const b of bws) {
+      const g = grid[sf + "," + b];
+      if (!g) { html += '<td class="none">–</td>'; continue; }
+      const share = g.n ? g.ok / g.n : 0;
+      // background runs from light red (nothing received) to light green (everything received)
+      const hue = Math.round(120 * share);
+      html += `<td style="background:hsl(${hue} 60% 88%)">${g.ok}/${g.n} &nbsp;${Math.round(100 * share)}%</td>`;
+    }
+    html += "</tr>";
+  }
+  document.getElementById("grid").innerHTML = html;
+}
+
+let dirty = true;
+function redraw() {
+  if (!dirty) return;
+  dirty = false;
+  drawSnr(); drawSf();
+  const log = document.getElementById("log");
+  log.textContent = logLines.slice(-60).join("\n");
+  log.scrollTop = log.scrollHeight;
+}
+setInterval(redraw, 250);
+window.addEventListener("resize", () => { dirty = true; });
+drawGrid();
+
+// ---- connection to station.py ---------------------------------------------------------------------
+const es = new EventSource("/events");
+es.onmessage = ev => { const m = JSON.parse(ev.data); handle(m.t, m.l); dirty = true; };
+es.onerror = () => setState("logger not reachable (is station.py running?)");
+
+async function refreshInfo() {
+  try {
+    const i = await (await fetch("/info")).json();
+    document.getElementById("who").textContent = `node ${i.node} · ${i.board}` + (i.site ? ` · ${i.site}` : "");
+    document.getElementById("replay").style.display = i.replay ? "block" : "none";
+  } catch (e) { /* logger stopped */ }
+}
+refreshInfo(); setInterval(refreshInfo, 3000);
+
+function send(text) { fetch("/cmd", {method: "POST", body: text}); }
+document.getElementById("cmdForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const box = document.getElementById("cmd");
+  if (box.value.trim()) send(box.value);
+  box.value = "";
+});
+document.getElementById("stopBtn").addEventListener("click", () => send("stop"));
+</script>
+</body>
+</html>

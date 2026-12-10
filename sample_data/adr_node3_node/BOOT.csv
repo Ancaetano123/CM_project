@@ -1,0 +1,2 @@
+pc_time,node,site,text
+2000-01-01T00:00:00.200,3,SIMULATED_adr,"fw=1.1,id=3,board=nesso_n1,radiolib=sim,radio=ok,code=0,SIMULATED=1"

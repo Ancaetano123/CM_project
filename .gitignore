@@ -1,0 +1,7 @@
+# build output and editor files
+firmware/.pio/
+firmware/.vscode/
+__pycache__/
+*.pyc
+sim/sim_bench
+# keep logs/ in the repository: they are your measurements
