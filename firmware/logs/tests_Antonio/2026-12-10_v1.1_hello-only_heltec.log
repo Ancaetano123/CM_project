@@ -1,0 +1,7 @@
+# hello sent, listening 7.3 s for answers
+HELLO,3,5105.4,-26.0,5.00,-7,5.00
+# hello from node 3: rssi -26.0 dBm, snr 5.75 dB
+# hello sent, listening 7.3 s for answers
+HELLO,3,5105.6,-25.0,5.50,-7,5.75
+# heard a START from node 3 for node 3: not for me
+# heard a START from node 3 for node 3: not for me
