@@ -1,0 +1,5 @@
+pc_time,node,site,text
+2026-12-11T12:29:10.870,1,home_bedroom-kitchen,"start,23297,sweep,to=3,rev=1,slots=3,duration_s=70.2,begins_in_s=22.4"
+2026-12-11T12:29:13.756,1,home_bedroom-kitchen,"ack,23297,from=3,rssi_dbm=-38.0,snr_db=6.50,peer_rssi_dbm=-25,peer_snr_db=5.25"
+2026-12-11T12:29:33.212,1,home_bedroom-kitchen,"begin,23297,sweep,receive,slots=3,n=20,duration_s=70.2"
+2026-12-11T12:30:43.602,1,home_bedroom-kitchen,"end,23297"

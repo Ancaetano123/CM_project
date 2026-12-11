@@ -1,0 +1,2 @@
+pc_time,node,site,from,rtt_ms,rssi_dbm,snr_db,peer_rssi_dbm,peer_snr_db
+2026-12-11T12:28:55.346,1,home_bedroom-kitchen,3,5104.7,-37.0,4.75,-19,6.25

@@ -1,0 +1,4 @@
+pc_time,node,site,run,slot,role,sf,bw_hz,cr,pwr_dbm,len,n,toa_us,period_us,ok,crc_fail
+2026-12-11T12:29:45.053,1,home_bedroom-kitchen,23297,0,rx,7,125000,5,14,20,20,56576,565760,20,0
+2026-12-11T12:30:06.022,1,home_bedroom-kitchen,23297,1,rx,8,125000,5,14,20,20,102912,1029120,20,0
+2026-12-11T12:30:43.492,1,home_bedroom-kitchen,23297,2,rx,9,125000,5,14,20,20,185344,1853440,20,0
