@@ -1,0 +1,16 @@
+2026-12-11T12:17:03.733,BOOT,fw=1.1,id=2,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14
+2026-12-11T12:17:03.736,# rendezvous: 869.525 MHz, 125 kHz, SF12, 4/5, 14 dBm (869.4-869.65 MHz, 10 %)
+2026-12-11T12:17:10.172,BOOT,fw=1.1,id=2,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14
+2026-12-11T12:17:10.173,# rendezvous: 869.525 MHz, 125 kHz, SF12, 4/5, 14 dBm (869.4-869.65 MHz, 10 %)
+2026-12-11T12:17:30.006,# hello sent, listening 7.3 s for answers
+2026-12-11T12:17:37.197,HELLO,none
+2026-12-11T12:17:53.126,# hello sent, listening 7.3 s for answers
+2026-12-11T12:18:00.436,HELLO,none
+2026-12-11T12:18:07.209,# hello sent, listening 7.3 s for answers
+2026-12-11T12:18:14.513,HELLO,none
+2026-12-11T12:19:22.646,# hello sent, listening 7.3 s for answers
+2026-12-11T12:19:29.837,HELLO,none
+2026-12-11T12:19:34.737,# hello sent, listening 7.3 s for answers
+2026-12-11T12:19:42.039,HELLO,none
+2026-12-11T12:19:56.211,# hello sent, listening 7.3 s for answers
+2026-12-11T12:20:03.526,HELLO,none

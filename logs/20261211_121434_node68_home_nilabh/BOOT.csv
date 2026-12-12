@@ -1,0 +1,3 @@
+pc_time,node,site,text
+2026-12-11T12:14:34.767,68,home_nilabh,"fw=1.1,id=68,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14"
+2026-12-11T12:14:58.526,68,home_nilabh,"fw=1.1,id=68,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14"

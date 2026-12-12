@@ -1,0 +1,5 @@
+2026-12-11T12:14:34.767,BOOT,fw=1.1,id=68,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14
+2026-12-11T12:14:34.769,# rendezvous: 869.525 MHz, 125 kHz, SF12, 4/5, 14 dBm (869.4-869.65 MHz, 10 %)
+2026-12-11T12:14:58.526,BOOT,fw=1.1,id=68,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14
+2026-12-11T12:14:58.527,# rendezvous: 869.525 MHz, 125 kHz, SF12, 4/5, 14 dBm (869.4-869.65 MHz, 10 %)
+2026-12-11T12:16:52.001,# node number is now 2 (remembered)
