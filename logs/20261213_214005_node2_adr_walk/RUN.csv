@@ -1,0 +1,5 @@
+pc_time,node,site,text
+2026-12-13T21:41:14.113,2,adr_walk,"start,3841,adr,to=3,rev=1,slots=1,duration_s=300.0,begins_in_s=22.4"
+2026-12-13T21:41:16.996,2,adr_walk,"ack,3841,from=3,rssi_dbm=-25.0,snr_db=6.75,peer_rssi_dbm=-7,peer_snr_db=4.75"
+2026-12-13T21:41:36.431,2,adr_walk,"begin,3841,adr,receive,slots=1,n=300,duration_s=300.0"
+2026-12-13T21:43:29.484,2,adr_walk,"stopped,3841"
