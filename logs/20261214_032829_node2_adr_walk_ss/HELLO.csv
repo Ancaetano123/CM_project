@@ -1,0 +1,2 @@
+pc_time,node,site,from,rtt_ms,rssi_dbm,snr_db,peer_rssi_dbm,peer_snr_db
+2026-12-14T03:29:08.709,2,adr_walk_ss,3,5104.2,-21.0,5.00,-2,5.00

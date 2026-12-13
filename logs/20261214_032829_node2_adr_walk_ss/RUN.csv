@@ -1,0 +1,13 @@
+pc_time,node,site,text
+2026-12-14T03:31:05.901,2,adr_walk_ss,"start,26625,adr,to=3,rev=1,slots=1,duration_s=300.0,begins_in_s=22.4"
+2026-12-14T03:31:08.794,2,adr_walk_ss,"ack,26625,from=3,rssi_dbm=-21.0,snr_db=5.50,peer_rssi_dbm=0,peer_snr_db=4.50"
+2026-12-14T03:31:28.224,2,adr_walk_ss,"begin,26625,adr,receive,slots=1,n=300,duration_s=300.0"
+2026-12-14T03:36:28.473,2,adr_walk_ss,"end,26625"
+2026-12-14T03:36:51.449,2,adr_walk_ss,"start,26626,adr,to=3,rev=1,slots=1,duration_s=300.0,begins_in_s=22.4"
+2026-12-14T03:36:54.324,2,adr_walk_ss,"ack,26626,from=3,rssi_dbm=-93.0,snr_db=1.75,peer_rssi_dbm=-76,peer_snr_db=4.75"
+2026-12-14T03:37:13.769,2,adr_walk_ss,"begin,26626,adr,receive,slots=1,n=300,duration_s=300.0"
+2026-12-14T03:42:14.012,2,adr_walk_ss,"end,26626"
+2026-12-14T03:42:26.038,2,adr_walk_ss,"start,26627,adr,to=3,rev=1,slots=1,duration_s=300.0,begins_in_s=22.4"
+2026-12-14T03:42:28.911,2,adr_walk_ss,"ack,26627,from=3,rssi_dbm=-98.0,snr_db=-17.00,peer_rssi_dbm=-87,peer_snr_db=3.00"
+2026-12-14T03:42:48.349,2,adr_walk_ss,"begin,26627,adr,receive,slots=1,n=300,duration_s=300.0"
+2026-12-14T03:44:55.401,2,adr_walk_ss,"stopped,26627"
