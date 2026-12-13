@@ -1,0 +1,10 @@
+pc_time,node,site,text
+2026-12-13T17:03:50.868,2,pen_listen,"start,freq_hz=868000000,sf=7,bw_hz=125000,steps=4,step_s=25,total_s=100"
+2026-12-13T17:04:15.869,2,pen_listen,"step,1,sync=0x12,iq=0,packets=2,crc_fail=0,preamble_only=0,header_error=0"
+2026-12-13T17:04:40.870,2,pen_listen,"step,2,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=4,header_error=0"
+2026-12-13T17:05:05.870,2,pen_listen,"step,3,sync=0x12,iq=1,packets=0,crc_fail=0,preamble_only=2,header_error=0"
+2026-12-13T17:05:30.871,2,pen_listen,"step,4,sync=0x34,iq=1,packets=0,crc_fail=0,preamble_only=2,header_error=0"
+2026-12-13T17:05:30.872,2,pen_listen,"end,packets=2,crc_fail=0,preamble_only=8,header_error=0,found_sync=0x12,found_iq=0"
+2026-12-13T17:09:25.989,2,pen_listen,"start,freq_hz=866000000,sf=7,bw_hz=125000,steps=1,step_s=90,total_s=90"
+2026-12-13T17:10:55.989,2,pen_listen,"step,1,sync=0x12,iq=0,packets=5,crc_fail=0,preamble_only=0,header_error=0"
+2026-12-13T17:10:55.990,2,pen_listen,"end,packets=5,crc_fail=0,preamble_only=0,header_error=0,found_sync=0x12,found_iq=0"

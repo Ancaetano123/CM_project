@@ -1,0 +1,5 @@
+pc_time,node,site,text
+2026-12-13T17:12:56.736,2,pen_listen,"start,769,sweep,to=1,rev=0,slots=3,duration_s=680.1,begins_in_s=22.4"
+2026-12-13T17:12:59.621,2,pen_listen,"ack,769,from=1,rssi_dbm=-22.0,snr_db=5.25,peer_rssi_dbm=-20,peer_snr_db=5.50"
+2026-12-13T17:13:19.054,2,pen_listen,"begin,769,sweep,transmit,slots=3,n=40,duration_s=680.1"
+2026-12-13T17:24:39.409,2,pen_listen,"end,769"
