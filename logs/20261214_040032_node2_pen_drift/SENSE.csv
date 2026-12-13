@@ -1,0 +1,3 @@
+pc_time,node,site,t_us,freq_hz,sf,bw_hz,sync,iq,event
+2026-12-14T04:06:36.498,2,pen_drift,2933755538,866000000,7,125000,0x12,0,preamble_only
+2026-12-14T04:13:42.281,2,pen_drift,3359537534,866000000,7,125000,0x12,0,preamble_only

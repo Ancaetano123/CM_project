@@ -1,0 +1,4 @@
+pc_time,node,site,text
+2026-12-14T04:03:46.152,2,pen_drift,"start,freq_hz=866000000,sf=7,bw_hz=125000,steps=1,step_s=1200,total_s=1200"
+2026-12-14T04:23:46.140,2,pen_drift,"step,1,sync=0x12,iq=0,packets=109,crc_fail=0,preamble_only=2,header_error=0"
+2026-12-14T04:23:46.140,2,pen_drift,"end,packets=109,crc_fail=0,preamble_only=2,header_error=0,found_sync=0x12,found_iq=0"
