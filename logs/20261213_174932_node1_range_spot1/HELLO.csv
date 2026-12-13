@@ -1,0 +1,2 @@
+pc_time,node,site,from,rtt_ms,rssi_dbm,snr_db,peer_rssi_dbm,peer_snr_db
+2026-12-13T17:50:15.054,1,range_spot1,2,3748.2,-88.0,4.25,-85,4.00

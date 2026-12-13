@@ -1,0 +1,13 @@
+pc_time,node,site,text
+2026-12-13T18:13:54.639,1,range_spot2,"join,772,ping,from=2,rssi_dbm=-103.0,snr_db=-10.00,begins_in_s=20.8"
+2026-12-13T18:14:15.001,1,range_spot2,"begin,772,ping,receive,slots=3,n=20,duration_s=197.9"
+2026-12-13T18:17:33.411,1,range_spot2,"end,772"
+2026-12-13T18:17:45.277,1,range_spot2,"join,773,ping,from=2,rssi_dbm=-95.0,snr_db=3.75,begins_in_s=20.8"
+2026-12-13T18:18:05.638,1,range_spot2,"begin,773,ping,receive,slots=3,n=20,duration_s=197.9"
+2026-12-13T18:21:24.047,1,range_spot2,"end,773"
+2026-12-13T18:21:30.760,1,range_spot2,"join,774,ping,from=2,rssi_dbm=-100.0,snr_db=1.50,begins_in_s=20.8"
+2026-12-13T18:21:51.122,1,range_spot2,"begin,774,ping,receive,slots=3,n=20,duration_s=197.9"
+2026-12-13T18:23:55.670,1,range_spot2,"stopped,774"
+2026-12-13T18:24:10.399,1,range_spot2,"join,775,ping,from=2,rssi_dbm=-99.0,snr_db=-1.75,begins_in_s=20.8"
+2026-12-13T18:24:30.760,1,range_spot2,"begin,775,ping,receive,slots=3,n=20,duration_s=197.9"
+2026-12-13T18:27:49.170,1,range_spot2,"end,775"
