@@ -148,6 +148,29 @@ Input: `RX.csv` of the fast stream (about 5 packets per second).
 
 A result such as "works across a doorway, not along an open corridor" is a finding. Report what you saw.
 
+## Stage 12. The Waveshare pens
+
+**What.** One small result per test of `../docs/WAVESHARE.md`. The files are described there.
+
+1. Pen-to-pen link. Join `PEN_TX.csv` (sent) with `PEN_RX.csv` (received, `ok` = 1) on `run` and `seq`.
+   Delivery ratio with your interval from stage 3, next to the Heltec run on the same frequency and power.
+   Before you call one "better", list what differs: antenna, receiver, the pen's unknown extra bytes.
+2. Can our board hear the pen. A table: frequency, sync word, chirp direction, `len` minus the bytes you
+   sent, the first bytes. If nothing was readable: do the `SENSE` lines line up with the times in
+   `PEN_TX.csv`? Take the time from each `SENSE` line to the nearest pen message and compare it with
+   what random times would give.
+3. Crystal drift. `ferr_hz` of `HEAR.csv` over `pc_time`, in parts per million (ferr / 866e6 x 1e6), with
+   your `! hand` and `! window` notes as vertical lines. Only if the known-offset check passed.
+4. Foreign interferer. The list of all packets comes from the transmitter's `TX.csv`. Mark each one as hit
+   (it is in `PEN_HIT.csv`: same `run`, `slot`, `seq`) or untouched, and as received (it is in the
+   receiver's `RX.csv` with `crc_ok` = 1) or lost. Delivery of hit and untouched packets per power step,
+   with intervals. Compare with stage 10, where the interferer was one of our own boards.
+
+**Check.** Test 1: your count equals the one `pen.py recv` printed. Test 4: hit plus untouched equals `n`
+per slot, and the number of hit packets equals the rows of `PEN_HIT.csv` for that run.
+**Limits to state.** About 19 hits per power step, nominal powers, pen timing known to a few milliseconds,
+one spot, one afternoon.
+
 ## Before you present
 
 - Every number comes with n and an interval. Every axis has a unit.

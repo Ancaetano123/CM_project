@@ -6,9 +6,9 @@ analyses as your own. This file says what was what in this project.
 
 ## Tools
 
-- Claude (Anthropic), used by Nilabh Pandey. The tooling listed below was produced in a chat session
-  on 10 December 2026. Earlier in the project the same tool was used for topic ideas, pointers to
-  literature and the wording of messages.
+- Claude (Anthropic), used by Nilabh Pandey. The tooling listed below was produced in chat sessions
+  on 10 December 2026 (versions 1.0 and 1.1) and 13 December 2026 (version 1.2). Earlier in the
+  project the same tool was used for topic ideas, pointers to literature and the wording of messages.
 - Other AI tools used by group members: (fill in, or write "none").
 
 ## What the AI tool produced
@@ -19,6 +19,9 @@ analyses as your own. This file says what was what in this project.
 - `sim/sim.cpp`: the PC simulation used to test the firmware logic, and the files in `sample_data/` made with it.
 - The text of `README.md` and of the files in `docs/`, and the worksheets in `analysis/` and `modem_sim/`.
 - The empty function skeletons (`analysis/analysis.py`, `modem_sim/modem.py`) and both `selfcheck.py` files with their expected values.
+- Version 1.2: the `listen` command in the firmware, `tools/pen.py` (driver for the Waveshare pens, including
+  the synchronised interferer and the delay measurement), the made-up pen in `sim/sim.cpp`, `docs/WAVESHARE.md`
+  and stage 12 of the analysis worksheet. The idea of the four pen tests was proposed by the tool and chosen by us.
 
 ## What we did ourselves
 

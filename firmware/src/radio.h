@@ -166,6 +166,26 @@ inline bool radioApply(const PhyCfg& c) {
   return st == RADIOLIB_ERR_NONE;
 }
 
+// ---- raw listening (the "listen" command) -------------------------------------------------------------
+// Tunes the receiver to somebody else's LoRa settings. Coding rate and power do not matter here:
+// the coding rate of a packet is read from its header, and nothing is sent.
+inline bool radioRawApply(const RawCfg& c) {
+  const PhyCfg p = {c.freqHz, c.bwHz, c.sf, 5, radioPwrMin()};
+  if (!radioApply(p)) return false;
+  int16_t st = radio.setSyncWord(c.sync);
+  if (st == RADIOLIB_ERR_NONE) st = radio.invertIQ(c.invertIq);
+  g_radioErr = st;
+  return st == RADIOLIB_ERR_NONE;
+}
+
+// Back to the two packet settings every other command relies on. The radio is left idle.
+inline void radioRawRestore() {
+  g_rxOn = false;
+  radio.standby();
+  radio.setSyncWord(LORA_SYNC);
+  radio.invertIQ(false);
+}
+
 // Powers the radio up and sets the fixed parts: sync word, preamble, CRC, RF switch, interrupt.
 inline bool radioBegin(const PhyCfg& c) {
 #if defined(BOARD_HELTEC_V4)

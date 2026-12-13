@@ -2,7 +2,7 @@
 // One program for both boards. The board is chosen by the environment in platformio.ini.
 #pragma once
 
-#define FW_VERSION "1.1"
+#define FW_VERSION "1.2"
 
 // ---- rendezvous settings -----------------------------------------------------------------------
 // Every idle board listens with these settings. A test always starts with a START packet sent
@@ -41,6 +41,12 @@
 #define NESSO_USE_LDO         1
 #define USE_NESSO_DISPLAY     1      // 0 = leave the screen off
 #define NESSO_ENABLE_CHARGING 1      // 1 = charge the battery from USB
+
+// ---- listening to other LoRa devices (the "listen" command) -----------------------------------------
+#define LISTEN_MIN_HZ     863000000UL   // the command accepts channels inside 863 to 870 MHz
+#define LISTEN_MAX_HZ     870000000UL
+#define LISTEN_MAX_S      3600          // longest time on one setting
+#define HEAR_MAX_BYTES    64            // bytes of a heard packet that are printed
 
 // ---- limits ------------------------------------------------------------------------------------------
 #define MAX_CFG           300        // most settings in one run

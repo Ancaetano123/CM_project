@@ -43,6 +43,13 @@ Read this before the presentation. Everyone in the group should be able to tell 
 - **shadow** (interferer): a third board that heard the START transmits on top of every second packet
   of the test, in the same time slot, with its own power and optionally its own spreading factor
   or a time shift. The untouched packets in between are the control group.
+- **listen** (version 1.2): receive only, on one frequency between 863 and 870 MHz, with the sync word
+  and chirp direction you choose. It does not expect our packet layout: every packet is printed as
+  bytes (`HEAR`). The radio also raises a flag when it detects a preamble and when a header fails
+  its check. When such a flag comes and no packet follows, the board prints a `SENSE` line. That
+  separates "LoRa with this SF and bandwidth, but another sync word" from "nothing there". It cannot
+  find the SF or the bandwidth by itself: one of each per command. While it listens the board hears
+  no START and no hello.
 
 ## Which file does what (`firmware/src`)
 
@@ -52,7 +59,7 @@ Read this before the presentation. Everyone in the group should be able to tell 
 | `lora_math.h` | Time-on-air formula, demodulation limits, table of EU868 sub-bands |
 | `packets.h` | Layout of the packets: 12-byte header, then filler bytes that the receiver can check bit by bit |
 | `plan.h` | Reads a typed command, builds the timetable, packs and unpacks the START packet |
-| `bench.h` | The test logic: hello, sweep, ping, adaptive link, interferer, stop |
+| `bench.h` | The test logic: hello, sweep, ping, adaptive link, interferer, stop, listen |
 | `hal.h` | The few functions the test logic needs from a board (clock, radio, console) |
 | `hal_esp32.h`, `radio.h`, `board.h`, `ui.h` | Those functions for the two real boards (RadioLib, pins, screen) |
 | `main.cpp` | Start-up |
@@ -106,3 +113,6 @@ Doubling the bandwidth halves the time on air and costs 3 dB (twice the noise).
 10. What limits the accuracy of your results? (40 packets per setting, one place and one hour per
     spot, nominal power, uncalibrated RSSI, people moving)
 11. Which parts did an AI tool build and which did you? (see `AI_USE.md`; be exact)
+12. What can `listen` tell you about a device you do not control, and what not? (a preamble means
+    same SF and bandwidth; a header means same sync word and chirp direction; a good checksum means
+    a standard LoRa packet. It tells nothing about what the bytes mean)

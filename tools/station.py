@@ -9,7 +9,7 @@
 What it does:
   1. reads every line the board prints and stamps it with the PC clock,
   2. saves the lines as they are (raw.log) and sorted into one CSV file per kind of line
-     (RX.csv, TX.csv, SLOT.csv, PING.csv, ADR.csv, ...),
+     (RX.csv, TX.csv, SLOT.csv, PING.csv, ADR.csv, HEAR.csv, ...),
   3. sends what you type to the board (type "help" to see the board's commands),
   4. shows a live page at http://localhost:8080 (one page per logger; use --web-port for a second one).
 
@@ -41,9 +41,11 @@ COLUMNS = {
     "ADR":   "t_us,run,role,seq,sf,event,rssi_dbm,snr_db,peer_rssi_dbm,peer_snr_db,next_sf",
     "HELLO": "from,rtt_ms,rssi_dbm,snr_db,peer_rssi_dbm,peer_snr_db",
     "PLAN":  "slot,sf,bw_hz,cr,pwr_dbm,len,toa_ms,period_ms,slot_s",
+    "HEAR":  "t_us,freq_hz,sf,bw_hz,sync,iq,len,rssi_dbm,snr_db,ferr_hz,crc_ok,hex,text",
+    "SENSE": "t_us,freq_hz,sf,bw_hz,sync,iq,event",
 }
 # Kinds of line with a free format: saved with the text after the tag in one column.
-FREE_FORM = ("RUN", "SHADOW", "BOOT", "ERR", "NOTE")
+FREE_FORM = ("RUN", "SHADOW", "BOOT", "ERR", "NOTE", "LISTEN")
 
 
 def now_text():
@@ -294,7 +296,9 @@ def main():
         buf = b""
         while not stop.is_set():
             try:
-                data = ser.read(512)
+                # Take what is there without waiting for more, so a line is stamped within a few
+                # milliseconds of its arrival. (Up to logger version 1.1 this waited up to 0.1 s.)
+                data = ser.read(ser.in_waiting or 1)
             except Exception as e:                       # board unplugged
                 print(f"[station] serial port lost: {e}")
                 stop.set()

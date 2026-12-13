@@ -138,6 +138,15 @@ function handle(pcTime, line) {
       if (f[6] === "fallback" || f[6] === "no_answer") setState("adaptive link: no contact, going to SF" + f[11]);
       else setState("adaptive link: SF" + f[5] + ", next SF" + f[11]);
       break;
+    case "HEAR":          // HEAR,t_us,freq_hz,sf,bw_hz,sync,iq,len,rssi,snr,ferr,crc_ok,hex,text  (the "listen" command)
+      bwNow = +f[4];
+      addPoint(t, +f[9], +f[8], +f[3], f[11] === "1");
+      setState(`listening: heard a packet of ${f[7]} bytes (sync ${f[5]})`);
+      break;
+    case "LISTEN":
+      if (f[1] === "start") setState("listening (receive only)");
+      else if (f[1] === "end") setState("idle (listening finished)");
+      break;
     case "SLOT":          // SLOT,run,slot,role,sf,bw_hz,cr,pwr,len,n,toa_us,period_us,ok,crc_fail
       if (f[3] === "rx" || f[3] === "ping") {
         if (currentRun !== f[1]) { currentRun = f[1]; grid = {}; }

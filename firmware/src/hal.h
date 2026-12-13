@@ -50,3 +50,22 @@ void     halInfo(char* out, size_t cap);                // board description for
 void     halUi(const char* l0, const char* l1, const char* l2, const char* l3);   // small screen, if any
 void     halSetBeep(bool on);                           // beeps on or off (Nesso only)
 void     halBeep(float snrDb);                          // short beep, pitch follows the SNR
+
+// ---- raw listening (the "listen" command) -----------------------------------------------------------
+// The receiver takes any LoRa packet with these settings, whoever sent it. The packets come out of
+// halWait() like all others. Nothing is ever transmitted in this mode.
+struct RawCfg {
+  uint32_t freqHz;
+  uint32_t bwHz;
+  uint8_t  sf;
+  uint8_t  sync;       // LoRa sync word: 0x12 "private" (what this firmware sends), 0x34 "public" (LoRaWAN)
+  bool     invertIq;   // true = mirrored chirps (LoRaWAN gateways send this way)
+};
+// What the receiver noticed besides whole packets (bits of the value halRawSense() returns).
+static const uint8_t SENSE_PREAMBLE   = 1;   // the start of a LoRa packet with this SF and bandwidth
+static const uint8_t SENSE_HEADER_OK  = 2;   // a readable packet header followed: a packet is coming in
+static const uint8_t SENSE_HEADER_ERR = 4;   // the sync word matched but the header was not readable
+
+bool     halRawBegin(const RawCfg& c);                  // tune and start receiving; false if the radio refused
+uint8_t  halRawSense();                                 // SENSE_ bits collected since the last call
+void     halRawEnd();                                   // back to this firmware's own packet settings (radio idle)

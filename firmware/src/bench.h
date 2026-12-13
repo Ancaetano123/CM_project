@@ -666,6 +666,174 @@ static void answerHello(const RxPacket& rx, const PktHeader& h) {
 }
 
 // =====================================================================================================
+// LISTEN: receive whatever LoRa is on the air with the given settings, also packets that are not ours
+// (for example from the Waveshare USB pens). Receive only: this command never transmits.
+//   HEAR   one line per packet heard
+//   SENSE  the radio noticed the start of a packet, but no packet followed
+//   LISTEN start, one line per step, end
+// =====================================================================================================
+struct ListenStat { uint16_t packets, crcFail, preambleOnly, headerErr; };
+
+// Letters, digits and a few harmless signs are shown as they are; every other byte (also the comma,
+// which would break the CSV file) is shown as a dot.
+static bool hearPlain(uint8_t b) {
+  if ((b >= '0' && b <= '9') || (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z')) return true;
+  return b != 0 && strchr(" $*#@_:;=+-/!?()", (char)b) != NULL;
+}
+
+// Columns: HEAR,t_us,freq_hz,sf,bw_hz,sync,iq,len,rssi_dbm,snr_db,ferr_hz,crc_ok,hex,text
+static void logHear(const RawCfg& c, const RxPacket& p) {
+  static const char digits[] = "0123456789ABCDEF";
+  char hex[2 * HEAR_MAX_BYTES + 1], text[HEAR_MAX_BYTES + 1];
+  const size_t shown = p.len > HEAR_MAX_BYTES ? HEAR_MAX_BYTES : p.len;
+  for (size_t i = 0; i < shown; i++) {
+    hex[2 * i]     = digits[p.data[i] >> 4];
+    hex[2 * i + 1] = digits[p.data[i] & 15];
+    text[i]        = hearPlain(p.data[i]) ? (char)p.data[i] : '.';
+  }
+  hex[2 * shown] = 0;
+  text[shown] = 0;
+  halLog("HEAR,%llu,%lu,%u,%lu,0x%02X,%d,%u,%.1f,%.2f,%ld,%d,%s,%s", (unsigned long long)p.tUs, (unsigned long)c.freqHz, c.sf,
+         (unsigned long)c.bwHz, c.sync, c.invertIq ? 1 : 0, p.len, p.rssi, p.snr, (long)p.ferrHz, p.crcOk ? 1 : 0, hex, text);
+}
+
+// Columns: SENSE,t_us,freq_hz,sf,bw_hz,sync,iq,event
+static void logSense(const RawCfg& c, const char* event) {
+  halLog("SENSE,%llu,%lu,%u,%lu,0x%02X,%d,%s", (unsigned long long)halNowUs(), (unsigned long)c.freqHz, c.sf,
+         (unsigned long)c.bwHz, c.sync, c.invertIq ? 1 : 0, event);
+}
+
+// Listens with one setting until the clock reaches tEnd.
+// Returns 1 = time reached, 0 = the user typed "stop", -1 = the radio refused the settings.
+static int listenFor(const RawCfg& c, uint64_t tEnd, ListenStat* st) {
+  if (!halRawBegin(c)) return -1;
+  // After the radio reports a preamble, a readable header follows within about 16 symbols.
+  // If none came after 40 symbols, the preamble belonged to something this setting cannot read.
+  uint64_t headerDue = 40ULL * loraSymbolUs(c.sf, c.bwHz);
+  if (headerDue < 60000) headerDue = 60000;
+  uint64_t preambleAt = 0;
+  RxPacket rx;
+  char line[100], ui2[24], ui3[24];
+  for (;;) {
+    const uint64_t now = halNowUs();
+    if (now >= tEnd) return 1;
+    const HalEvent ev = halWait(now + 10000 < tEnd ? now + 10000 : tEnd, &rx, line, sizeof(line));
+    if (ev == EV_LINE) {
+      if (isStop(line)) return 0;
+      halLog("# listening: only 'stop' is accepted now");
+      continue;
+    }
+    if (ev == EV_PACKET) {
+      logHear(c, rx);
+      if (rx.crcOk) st->packets++; else st->crcFail++;
+      halBeep(rx.snr);
+      halRawSense();                                       // these flags belong to the packet just logged
+      preambleAt = 0;
+      snprintf(ui2, sizeof(ui2), "%.0f dBm %.1f dB", rx.rssi, rx.snr);
+      snprintf(ui3, sizeof(ui3), "heard %u", st->packets + st->crcFail);
+      halUi("listen", "packet", ui2, ui3);
+      continue;
+    }
+    const uint8_t s = halRawSense();
+    if (s & SENSE_HEADER_ERR) {
+      st->headerErr++;
+      logSense(c, "header_error");
+      preambleAt = 0;
+    } else if (s & SENSE_HEADER_OK) {
+      preambleAt = 0;                                      // a packet is coming in; halWait() will hand it over
+    } else if ((s & SENSE_PREAMBLE) && !preambleAt) {
+      preambleAt = halNowUs();
+    }
+    if (preambleAt && halNowUs() - preambleAt > headerDue) {
+      st->preambleOnly++;
+      logSense(c, "preamble_only");
+      preambleAt = 0;
+    }
+  }
+}
+
+// Order in which "scan=all" tries the 256 sync words: the two common ones first.
+static uint8_t listenScanSync(uint16_t step) {
+  if (step == 0) return 0x12;
+  if (step == 1) return 0x34;
+  uint16_t v = (uint16_t)(step - 2);
+  if (v >= 0x12) v++;
+  if (v >= 0x34) v++;
+  return (uint8_t)v;
+}
+
+static void cmdListen(const char* args) {
+  RawCfg base = {RDV_FREQ_HZ, 125000, 7, LORA_SYNC, false};
+  long timeS = 60, dwellS = 25;
+  int scan = 0;                                            // 0 = one setting, 1 = the four usual ones, 2 = every sync word
+  char buf[120];
+  strncpy(buf, args ? args : "", sizeof(buf) - 1);
+  buf[sizeof(buf) - 1] = 0;
+  for (char* tok = strtok(buf, " \t"); tok; tok = strtok(NULL, " \t")) {
+    if (!strncmp(tok, "freq=", 5)) {
+      const double f = atof(tok + 5);
+      base.freqHz = (uint32_t)(f < 100000.0 ? f * 1e6 + 0.5 : f + 0.5);   // MHz or Hz
+    }
+    else if (!strncmp(tok, "sf=", 3))    base.sf = (uint8_t)atoi(tok + 3);
+    else if (!strncmp(tok, "bw=", 3))    base.bwHz = (uint32_t)atol(tok + 3) * 1000UL;
+    else if (!strncmp(tok, "sync=", 5))  base.sync = (uint8_t)strtoul(tok + 5, NULL, 16);
+    else if (!strncmp(tok, "iq=", 3))    base.invertIq = atoi(tok + 3) != 0;
+    else if (!strncmp(tok, "time=", 5))  timeS = atol(tok + 5);
+    else if (!strncmp(tok, "dwell=", 6)) dwellS = atol(tok + 6);
+    else if (!strncmp(tok, "scan=", 5))  scan = !strcmp(tok + 5, "all") ? 2 : (atoi(tok + 5) != 0 ? 1 : 0);
+    else { halLog("ERR,listen: unknown '%s' (use freq= sf= bw= sync= iq= time= scan= dwell=)", tok); return; }
+  }
+  if (base.sf < 7 || base.sf > 12) { halLog("ERR,listen: sf must be one value from 7 to 12"); return; }
+  if (base.bwHz != 125000 && base.bwHz != 250000 && base.bwHz != 500000) { halLog("ERR,listen: bw must be 125, 250 or 500 (kHz)"); return; }
+  if (base.freqHz < LISTEN_MIN_HZ + base.bwHz / 2 || base.freqHz > LISTEN_MAX_HZ - base.bwHz / 2) {
+    halLog("ERR,listen: the channel must lie inside %.0f to %.0f MHz", LISTEN_MIN_HZ / 1e6, LISTEN_MAX_HZ / 1e6);
+    return;
+  }
+  if (timeS < 1 || timeS > LISTEN_MAX_S || dwellS < 2 || dwellS > LISTEN_MAX_S) { halLog("ERR,listen: time and dwell are seconds, at most %d", LISTEN_MAX_S); return; }
+
+  const uint16_t steps = scan == 0 ? 1 : (scan == 1 ? 4 : 256);
+  const long stepS = scan == 0 ? timeS : dwellS;
+  halLog("LISTEN,start,freq_hz=%lu,sf=%u,bw_hz=%lu,steps=%u,step_s=%ld,total_s=%ld", (unsigned long)base.freqHz, base.sf,
+         (unsigned long)base.bwHz, steps, stepS, stepS * steps);
+  halLog("# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.");
+
+  ListenStat total = {0, 0, 0, 0};
+  int foundSync = -1, foundIq = 0, result = 1;
+  char ui1[24], ui2[24];
+  for (uint16_t k = 0; k < steps && result == 1; k++) {
+    RawCfg c = base;
+    if (scan == 1) { c.sync = (k & 1) ? 0x34 : 0x12; c.invertIq = (k >= 2); }
+    if (scan == 2) c.sync = listenScanSync(k);
+    snprintf(ui1, sizeof(ui1), "%.3f SF%u", c.freqHz / 1e6, c.sf);
+    snprintf(ui2, sizeof(ui2), "sync %02X iq%d", c.sync, c.invertIq ? 1 : 0);
+    halUi("listen", ui1, ui2, "");
+    ListenStat st = {0, 0, 0, 0};
+    result = listenFor(c, halNowUs() + (uint64_t)stepS * 1000000ULL, &st);
+    if (result < 0) { halLog("ERR,the radio refused freq=%lu sf=%u bw=%lu", (unsigned long)c.freqHz, c.sf, (unsigned long)c.bwHz); break; }
+    halLog("LISTEN,step,%u,sync=0x%02X,iq=%d,packets=%u,crc_fail=%u,preamble_only=%u,header_error=%u", k + 1, c.sync, c.invertIq ? 1 : 0,
+           st.packets, st.crcFail, st.preambleOnly, st.headerErr);
+    total.packets += st.packets;  total.crcFail += st.crcFail;  total.preambleOnly += st.preambleOnly;  total.headerErr += st.headerErr;
+    if (st.packets && foundSync < 0) { foundSync = c.sync; foundIq = c.invertIq ? 1 : 0; }
+    if (scan == 2 && st.packets) break;                    // found it: no need to try the other sync words
+  }
+  halRawEnd();
+  if (result == 0) halLog("LISTEN,stopped");
+  if (foundSync >= 0) {
+    halLog("LISTEN,end,packets=%u,crc_fail=%u,preamble_only=%u,header_error=%u,found_sync=0x%02X,found_iq=%d", total.packets, total.crcFail,
+           total.preambleOnly, total.headerErr, foundSync, foundIq);
+  } else {
+    halLog("LISTEN,end,packets=%u,crc_fail=%u,preamble_only=%u,header_error=%u,found_sync=none,found_iq=none", total.packets, total.crcFail,
+           total.preambleOnly, total.headerErr);
+    if (total.crcFail)           halLog("# packets arrived, but all with a wrong checksum: weak signal, or a format with another checksum");
+    else if (total.headerErr)    halLog("# the sync word matched but no header was readable: weak signal, or a header this radio does not know");
+    else if (total.preambleOnly) halLog("# no packet, but %u preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise", total.preambleOnly);
+    else                         halLog("# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent");
+  }
+  setRadio(g_rdv, true);
+  halUi("idle", "listening", "", "");
+}
+
+// =====================================================================================================
 // Commands typed on the USB console
 // =====================================================================================================
 static void printHelp() {
@@ -676,6 +844,8 @@ static void printHelp() {
   halLog("#   adr  to=<node> time=300    self-adapting link for 300 s");
   halLog("#   plan <settings>            show the timetable of a run without sending anything");
   halLog("#   shadow pwr=8 every=2 [sf=7] [off=100]  make this board an interferer for every sweep it hears; 'shadow off' ends it");
+  halLog("#   listen freq=866.0 sf=7 [bw=125] [sync=12] [iq=0] [time=60] [scan=1|all] [dwell=25]");
+  halLog("#                              receive LoRa packets of other devices (never transmits)");
   halLog("#   stop                       end the running test on this board");
   halLog("#   info | id <n> | pwr <dBm> | lna 0|1 | rdv <sf> | beep 0|1");
   halLog("# Settings: sf=7-12  bw=125,250  cr=5,8  pwr=14,10  len=20  n=40  freq=869.525  dc=10  to=2  rev=1");
@@ -748,6 +918,7 @@ static void handleCommand(char* line) {
     } else halLog("ERR,rdv takes a spreading factor 7 to 12");
   }
   else if (!strcmp(line, "beep")) { halSetBeep(atoi(args) != 0); halLog("# beep %s", atoi(args) ? "on" : "off"); }
+  else if (!strcmp(line, "listen")) cmdListen(args);
   else if (!strcmp(line, "shadow")) {
     if (!strncmp(args, "off", 3)) { g_shadow.on = false; halLog("# shadow off"); return; }
     ShadowCfg s = {true, 0, DEF_PWR_DBM, 2, 0};
@@ -770,6 +941,7 @@ static void handleCommand(char* line) {
     const uint8_t mode = !strcmp(line, "ping") ? MODE_PING : (!strcmp(line, "adr") ? MODE_ADR : MODE_SWEEP);
     if (!planParse(mode, args, &p, err, sizeof(err))) { halLog("ERR,%s", err); return; }
     if (!strcmp(line, "plan")) printPlan(p);
+    else if (p.dst == halNodeId()) halLog("ERR,to=%u is this board's own number: give the number of the OTHER board", p.dst);
     else startTest(p);
   }
   else halLog("# unknown command '%s'. Type help.", line);

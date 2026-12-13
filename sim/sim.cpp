@@ -31,6 +31,9 @@ struct SimTx {
   int      src;
   uint64_t t0, t1;              // global time
   PhyCfg   phy;
+  uint8_t  sync;                // LoRa sync word of this packet (0x12 for our boards)
+  bool     iq;                  // true = mirrored chirps
+  bool     hdrOk;               // false = a header our radio cannot read (made-up "other vendor" format)
   uint8_t  len;
   uint8_t  data[255];
   bool     delivered;
@@ -49,8 +52,13 @@ struct Node {
   double   rssiOffsetDb;        // how far its RSSI reading is off
   int      nWay; double wayT[MAX_WAY], wayX[MAX_WAY];   // position over time (metres on a line)
   int      nLines; double lineAt[MAX_LINES]; char lines[MAX_LINES][160]; int nextLine;
+  // a simulated USB pen (--pen): not a board of ours, it only sends a text message every few seconds
+  bool     pen;
+  uint8_t  penSync; bool penIq, penHdrOk; int penLen; double penPeriodS, penStartS, penDriftPpmMin;
   // run-time state
   bool     lna, rxOn;
+  bool     raw, rawIq;          // raw listening (the "listen" command)
+  uint8_t  rawSync, sense;
   PhyCfg   phy;
   uint64_t rxSince;
   bool     waiting, wantPacket, wantLine;
@@ -141,18 +149,25 @@ bool halRadioApply(const PhyCfg& c) {
   return true;
 }
 
-TxResult halRadioSend(const uint8_t* data, size_t len) {
-  Node& n = S->node[g_me];
-  n.rxOn = false;
-  const uint64_t g0 = S->now + 2000;
-  const uint64_t g1 = g0 + loraToaUs(n.phy.sf, n.phy.bwHz, n.phy.cr, len);
+// Puts one packet on the simulated air and returns when it is out. g0/g1: global start and end time.
+static void simTransmit(const PhyCfg& phy, uint8_t sync, bool iq, bool hdrOk, const uint8_t* data, size_t len, uint64_t* g0, uint64_t* g1) {
+  *g0 = S->now + 2000;
+  *g1 = *g0 + loraToaUs(phy.sf, phy.bwHz, phy.cr, len);
   int slot = -1;
   for (int i = 0; i < MAX_TX; i++) if (!S->tx[i].used) { slot = i; break; }
   if (slot < 0) { fprintf(stderr, "sim: transmission table full\n"); exit(2); }
   SimTx& t = S->tx[slot];
-  t.used = true;  t.src = g_me;  t.t0 = g0;  t.t1 = g1;  t.phy = n.phy;  t.len = (uint8_t)len;  t.delivered = false;
+  t.used = true;  t.src = g_me;  t.t0 = *g0;  t.t1 = *g1;  t.phy = phy;  t.len = (uint8_t)len;  t.delivered = false;
+  t.sync = sync;  t.iq = iq;  t.hdrOk = hdrOk;
   memcpy(t.data, data, len);
-  blockUntil(g1 + 100, false, false);
+  blockUntil(*g1 + 100, false, false);
+}
+
+TxResult halRadioSend(const uint8_t* data, size_t len) {
+  Node& n = S->node[g_me];
+  n.rxOn = false;
+  uint64_t g0, g1;
+  simTransmit(n.phy, LORA_SYNC, false, true, data, len, &g0, &g1);
   TxResult r = {true, toLocal(n, g0), toLocal(n, g1)};
   return r;
 }
@@ -186,6 +201,21 @@ HalEvent halWait(uint64_t untilUs, RxPacket* p, char* line, size_t lineCap) {
   }
 }
 
+bool halRawBegin(const RawCfg& c) {
+  Node& n = S->node[g_me];
+  n.rxOn = false;
+  n.phy.freqHz = c.freqHz;  n.phy.bwHz = c.bwHz;  n.phy.sf = c.sf;  n.phy.cr = 5;
+  n.raw = true;  n.rawSync = c.sync;  n.rawIq = c.invertIq;  n.sense = 0;
+  blockUntil(S->now + 4000, false, false);   // a few milliseconds of SPI traffic
+  return halRadioListen();
+}
+uint8_t halRawSense() { Node& n = S->node[g_me]; const uint8_t s = n.sense; n.sense = 0; return s; }
+void halRawEnd() {
+  Node& n = S->node[g_me];
+  n.raw = false;  n.rxOn = false;  n.sense = 0;
+  blockUntil(S->now + 3000, false, false);
+}
+
 static uint8_t g_simId = 0;
 uint8_t  halNodeId() { return g_simId ? g_simId : S->node[g_me].id; }
 void     halSetNodeId(uint8_t id) { g_simId = id; }
@@ -197,6 +227,29 @@ void     halInfo(char* out, size_t cap) { snprintf(out, cap, "board=%s,radiolib=
 void     halUi(const char*, const char*, const char*, const char*) {}
 void     halSetBeep(bool) {}
 void     halBeep(float) {}
+
+// ---- a made-up USB pen ----------------------------------------------------------------------------------------
+// It stands for "a LoRa device that is not ours": other sync word, perhaps mirrored chirps, a few
+// bytes of its own in front of the text. It never listens. Used to test the "listen" command.
+static void penMain() {
+  Node& n = S->node[g_me];
+  uint64_t next = (uint64_t)(n.penStartS * 1e6);
+  for (unsigned seq = 0;; seq++) {
+    if (next > S->now) blockUntil(next, false, false);
+    uint8_t msg[255];
+    msg[0] = 0xA5;  msg[1] = 0x00;  msg[2] = (uint8_t)n.id;  msg[3] = 0x7E;      // invented vendor bytes
+    char body[64];
+    snprintf(body, sizeof(body), "W,SIM0,%03u,999,", seq % 1000);
+    uint8_t cs = 0;
+    for (const char* c = body; *c; c++) cs ^= (uint8_t)*c;
+    int len = 4 + snprintf((char*)msg + 4, sizeof(msg) - 4, "$%s*%02X\n", body, cs);
+    while (len < n.penLen) msg[len++] = 'x';
+    uint64_t g0, g1;
+    simTransmit(n.phy, n.penSync, n.penIq, n.penHdrOk, msg, (size_t)len, &g0, &g1);
+    halLog("PENSIM,tx,seq=%u,len=%d,t_start_s=%.3f,toa_ms=%.1f", seq, len, g0 / 1e6, (g1 - g0) / 1e3);
+    next += (uint64_t)(n.penPeriodS * 1e6);
+  }
+}
 
 // ---- the channel model (scheduler side) -----------------------------------------------------------------------
 static double rxPowerDbm(const SimTx& t, int rx) {
@@ -213,7 +266,8 @@ static void deliver(const SimTx& t) {
     if (r == t.src) continue;
     Node& n = S->node[r];
     const uint32_t sym = loraSymbolUs(t.phy.sf, t.phy.bwHz);
-    const bool tuned = n.rxOn && n.phy.freqHz == t.phy.freqHz && n.phy.bwHz == t.phy.bwHz && n.phy.sf == t.phy.sf;
+    const bool tuned = n.rxOn && n.phy.freqHz == t.phy.freqHz && n.phy.bwHz == t.phy.bwHz && n.phy.sf == t.phy.sf
+                    && (n.raw ? n.rawIq : false) == t.iq;           // mirrored chirps are invisible to a normal receiver
     if (!tuned || n.rxSince > t.t0 + 4ULL * sym) continue;          // not listening when the preamble came
 
     const double fade = S->fadeSigma * rndNormal();
@@ -221,6 +275,16 @@ static void deliver(const SimTx& t) {
     const double nf = S->noiseFigure - (n.lna ? 4.0 : 0.0);
     const double noise = -174.0 + 10.0 * log10((double)t.phy.bwHz) + nf;
     const double snr = prx - noise;
+
+    // Another sync word: the radio sees the preamble and then drops the packet. Only "listen" reports that.
+    if ((n.raw ? n.rawSync : LORA_SYNC) != t.sync) {
+      if (n.raw && snr > loraSnrLimitX10(t.phy.sf) / 10.0) n.sense |= SENSE_PREAMBLE;
+      continue;
+    }
+    if (!t.hdrOk) {                                                 // right sync word, unreadable header
+      if (n.raw && snr > loraSnrLimitX10(t.phy.sf) / 10.0) n.sense |= SENSE_PREAMBLE | SENSE_HEADER_ERR;
+      continue;
+    }
 
     // other transmissions on the air at the same time, on the same channel
     bool lost = false, damaged = false, busy = false;
@@ -269,9 +333,11 @@ static void deliver(const SimTx& t) {
     q.p.snr = (float)(round(snrRep * 4.0) / 4.0);
     const double both = 10.0 * log10(pow(10.0, prx / 10.0) + pow(10.0, noise / 10.0));
     q.p.rssi = (float)(round((both + n.rssiOffsetDb + (n.lna ? 22.0 : 0.0) + 0.8 * rndNormal()) * 2.0) / 2.0);
-    q.p.ferrHz = (int32_t)((S->node[t.src].xtalPpm - n.xtalPpm) * 868.0 + 25.0 * rndNormal());
+    const double srcPpm = S->node[t.src].xtalPpm + S->node[t.src].penDriftPpmMin * (t.t0 / 60e6);   // only pens drift
+    q.p.ferrHz = (int32_t)((srcPpm - n.xtalPpm) * 868.0 + 25.0 * rndNormal());
     q.at = t.t1 + 300;
     if (n.rxCount < RXQ) { n.rxq[(n.rxHead + n.rxCount) % RXQ] = q; n.rxCount++; }
+    if (n.raw) n.sense |= SENSE_PREAMBLE | SENSE_HEADER_OK;
     if (S->trace) fprintf(stderr, "[%.3f] node%d -> node%d sf%u len%u snr %.1f %s\n", t.t1 / 1e6, S->node[t.src].id, n.id, t.phy.sf, t.len, snr, crcOk ? "ok" : "crc");
   }
 }
@@ -283,6 +349,8 @@ static void usage() {
     "    --move id,t_s,x_m             waypoint: board id is at x at time t (straight lines in between)\n"
     "    --loss idA,idB,dB             extra loss between two boards (walls)\n"
     "    --cmd id,t_s,\"text\"           type a command on board id at time t\n"
+    "    --pen id,x,freq_mhz,sf,bw_khz,sync_hex,iq,period_s,len[,hdr_ok[,ppm[,ppm_per_min[,start_s]]]]\n"
+    "                                  a made-up USB pen: sends a text message every period_s (10 dBm)\n"
     "    --exp 2.7 --sigma 2 --nf 6    path loss exponent, fading in dB, receiver noise figure\n"
     "    --until seconds --seed n --out folder --date 2000-01-01T00:00:00 --trace\n");
   exit(1);
@@ -319,6 +387,20 @@ int main(int argc, char** argv) {
       n.bootUs = 2.0e6 + S->nNodes * 1.37e6;
       n.xtalPpm = S->nNodes * 1.3 - 0.9;
       n.rssiOffsetDb = n.nesso ? 6.0 : 0.0;
+      n.nWay = 1;  n.wayT[0] = 0;  n.wayX[0] = x;
+      S->nNodes++;  i++;
+    } else if (!strcmp(a, "--pen")) {
+      Node& n = S->node[S->nNodes];
+      int id = 0, sf = 7, bw = 125, iq = 0, len = 24, hdr = 1;
+      unsigned sync = 0x12;
+      double x = 0, f = 866.0, period = 10, ppm = 8.0, drift = 0, start = 1.0;
+      const int got = sscanf(v, "%d,%lf,%lf,%d,%d,%x,%d,%lf,%d,%d,%lf,%lf,%lf", &id, &x, &f, &sf, &bw, &sync, &iq, &period, &len, &hdr, &ppm, &drift, &start);
+      if (got < 9 || S->nNodes >= MAX_NODES || len < 24 || len > 255 || period <= 0) usage();
+      n.id = (uint8_t)id;  n.pen = true;
+      n.phy.freqHz = (uint32_t)(f * 1e6 + 0.5);  n.phy.sf = (uint8_t)sf;  n.phy.bwHz = (uint32_t)bw * 1000;  n.phy.cr = 5;  n.phy.pwrDbm = 10;
+      n.penSync = (uint8_t)sync;  n.penIq = iq != 0;  n.penHdrOk = hdr != 0;  n.penLen = len;  n.penPeriodS = period;
+      n.penStartS = start;  n.penDriftPpmMin = drift;
+      n.skewPpm = 0;  n.bootUs = 0;  n.xtalPpm = ppm;  n.rssiOffsetDb = 0;
       n.nWay = 1;  n.wayT[0] = 0;  n.wayX[0] = x;
       S->nNodes++;  i++;
     } else if (!strcmp(a, "--move")) {
@@ -364,11 +446,12 @@ int main(int argc, char** argv) {
     if (pids[i] == 0) {                                             // ---- a board process ----
       g_me = i;
       char path[320];
-      snprintf(path, sizeof(path), "%s/node%u.log", g_outDir, n.id);
+      snprintf(path, sizeof(path), "%s/%s%u.log", g_outDir, n.pen ? "pen" : "node", n.id);
       g_log = fopen(path, "w");
       if (!g_log) { perror(path); _exit(1); }
       sem_wait(&n.wake);
       n.waiting = false;
+      if (n.pen) penMain();
       benchSetup();
       for (;;) benchLoop();
     }

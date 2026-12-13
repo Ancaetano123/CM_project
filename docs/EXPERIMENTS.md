@@ -7,7 +7,7 @@ Durations below come from that command (20-byte packets, 10 % duty cycle).
 
 1. Screw the antennas on before powering a board. Keep boards at least 2 m apart.
 2. Give the boards their numbers once: `id 1` and `id 2` on the Heltecs. The Nesso is 3. Label them.
-3. `hello` from each board. You should see the other boards answer with an SNR around +10 dB.
+3. `hello` from each board. You should see the other boards answer. At the desk we saw an SNR of about +5 dB (10 and 11 December).
 4. One short test: `run sf=7-9 n=20 to=2` (1.2 minutes). Check that `logs/` got a folder with `RX.csv` on the receiving side.
 5. Make sure the laptop clocks are synchronised (Windows: Settings, Time, "Sync now"). The `pc_time` column joins logs of two laptops.
 6. One logger per board. A second logger on the same laptop needs `--web-port 8081`.
@@ -82,6 +82,12 @@ by up to about a millisecond per minute. Use SF9 or higher when timing matters (
 5. Measure the distance on a map and write it in a note. Line of sight or not?
 
 At 14 dBm through buildings, one kilometre may work only at SF11 or SF12, or not at all. Either result is worth reporting with the link budget next to it.
+
+## Extra 5: the Waveshare pens
+
+Four short tests with the two USB pens, on 866.0 MHz at 10 dBm: pen-to-pen link, can our board hear
+the pen, crystal drift, the pen as a foreign interferer. The steps are in `WAVESHARE.md`.
+Unplug the pens during every other measurement.
 
 ## Demo in the presentation (about 4 minutes)
 

@@ -12,6 +12,7 @@ static uint8_t g_nodeId = 1;
 static bool    g_beep = false;
 static char    g_lineBuf[160];
 static size_t  g_lineLen = 0;
+static bool    g_raw = false;        // true while the "listen" command has the receiver
 
 uint64_t halNowUs() { return (uint64_t)esp_timer_get_time(); }
 
@@ -52,10 +53,19 @@ TxResult halRadioSend(const uint8_t* data, size_t len) {
   return r;
 }
 
+// Starts the receiver. During "listen" the radio is also asked to note every preamble it detects,
+// so a signal with another sync word leaves a trace. The interrupt line still only reports whole packets.
+static int16_t rxStart() {
+  if (!g_raw) return radio.startReceive();
+  return radio.startReceive(RADIOLIB_SX126X_RX_TIMEOUT_INF,
+                            RADIOLIB_IRQ_RX_DEFAULT_FLAGS | (1UL << RADIOLIB_IRQ_PREAMBLE_DETECTED),
+                            RADIOLIB_IRQ_RX_DEFAULT_MASK, 0);
+}
+
 bool halRadioListen() {
   femForRx();
   g_dio1Flag = false;
-  g_rxOn = (radio.startReceive() == RADIOLIB_ERR_NONE);
+  g_rxOn = (rxStart() == RADIOLIB_ERR_NONE);
   return g_rxOn;
 }
 
@@ -93,7 +103,7 @@ HalEvent halWait(uint64_t untilUs, RxPacket* p, char* line, size_t lineCap) {
       p->rssi = radio.getRSSI();
       p->snr = radio.getSNR();
       p->ferrHz = radio.getFrequencyError();
-      radio.startReceive();                             // keep listening
+      rxStart();                                        // keep listening
       if (st == RADIOLIB_ERR_NONE || st == RADIOLIB_ERR_CRC_MISMATCH) return EV_PACKET;
       continue;                                         // nothing usable (for example a damaged header)
     }
@@ -101,6 +111,33 @@ HalEvent halWait(uint64_t untilUs, RxPacket* p, char* line, size_t lineCap) {
     if (halNowUs() >= untilUs) return EV_TIMEOUT;
     delay(1);
   }
+}
+
+bool halRawBegin(const RawCfg& c) {
+  g_raw = false;
+  if (!radioRawApply(c)) return false;
+  g_raw = true;
+  return halRadioListen();
+}
+
+// Reads the radio's event flags and clears the ones reported here. "Packet received" is left alone:
+// that one belongs to halWait().
+uint8_t halRawSense() {
+  if (!g_raw || !g_rxOn) return 0;
+  const uint32_t flags = radio.getIrqFlags();
+  const uint32_t mine = flags & (RADIOLIB_SX126X_IRQ_PREAMBLE_DETECTED | RADIOLIB_SX126X_IRQ_HEADER_VALID | RADIOLIB_SX126X_IRQ_HEADER_ERR);
+  if (mine) radio.clearIrqFlags(mine);
+  uint8_t out = 0;
+  if (mine & RADIOLIB_SX126X_IRQ_PREAMBLE_DETECTED) out |= SENSE_PREAMBLE;
+  if (mine & RADIOLIB_SX126X_IRQ_HEADER_VALID)      out |= SENSE_HEADER_OK;
+  if (mine & RADIOLIB_SX126X_IRQ_HEADER_ERR)        out |= SENSE_HEADER_ERR;
+  return out;
+}
+
+void halRawEnd() {
+  if (!g_raw) return;
+  g_raw = false;
+  radioRawRestore();
 }
 
 uint8_t halNodeId() { return g_nodeId; }

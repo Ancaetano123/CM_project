@@ -22,5 +22,14 @@ Options: `--node id,type,x[,clock_error_ppm]` (x in metres), `--move id,t,x` (wa
 (a wall between two boards), `--cmd id,t,"text"` (type a command at time t), `--exp`, `--sigma`, `--nf`,
 `--until`, `--seed`, `--out`, `--trace`. Running it with no option prints the list.
 
+`--pen id,x,freq_mhz,sf,bw_khz,sync_hex,iq,period_s,len` adds a made-up foreign transmitter for trying
+the `listen` command, for example a "pen" 5 m away that sends every 10 s with sync word 0x34:
+
+```
+./sim_bench --node 1,heltec,0 --pen 9,5,866.0,7,125,34,0,10,24 --cmd 1,2,"listen freq=866.0 sf=7 scan=1 dwell=25" --until 110 --out out
+```
+
+Its bytes, sync word and timing are invented. The real pen's are not documented.
+
 The log files have the format of the logger's `raw.log`, so `python tools/station.py --replay out/node2.log`
 shows them on the live page (with a "replay" banner).
