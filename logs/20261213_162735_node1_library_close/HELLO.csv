@@ -1,0 +1,2 @@
+pc_time,node,site,from,rtt_ms,rssi_dbm,snr_db,peer_rssi_dbm,peer_snr_db
+2026-12-13T16:28:59.254,1,library_close,2,3748.6,-29.0,5.00,-34,4.75
