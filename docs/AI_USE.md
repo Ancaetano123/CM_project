@@ -1,4 +1,4 @@
-# AI-use statement (draft: edit it until every line is true)
+# AI-use statement
 
 The course allows AI tools for preliminary research, clarifying concepts, supporting implementation,
 supporting testing and linguistic review. It does not allow presenting AI-generated text, code or
@@ -6,38 +6,43 @@ analyses as your own. This file says what was what in this project.
 
 ## Tools
 
-- Claude (Anthropic), used by Nilabh Pandey. The tooling listed below was produced in chat sessions
-  on 10 December 2026 (versions 1.0 and 1.1) and 13 December 2026 (version 1.2). Earlier in the
-  project the same tool was used for topic ideas, pointers to literature and the wording of messages.
-- Other AI tools used by group members: (fill in, or write "none").
+- Claude (Anthropic), used by Nilabh Pandey in chat sessions from 10 to 14 December 2026. Earlier in
+  the project the same tool was used for topic ideas, pointers to literature and the wording of messages.
+- TO CONFIRM: other AI tools used by group members (name them and say for what, or write "none").
 
 ## What the AI tool produced
 
 - `firmware/`: all source files of the test firmware, `platformio.ini` and the board file.
   (`firmware/lib/` holds unmodified third-party libraries by Arduino; RadioLib and M5GFX are downloaded at build time.)
 - `tools/station.py` and `tools/dashboard.html`: the logger and the live page.
+- `tools/pen.py`: the driver for the Waveshare pens, including the synchronised interferer and the delay measurement.
+- `tools/sniff.py`: the loop that sends `listen` commands to the logger.
 - `sim/sim.cpp`: the PC simulation used to test the firmware logic, and the files in `sample_data/` made with it.
-- The text of `README.md` and of the files in `docs/`, and the worksheets in `analysis/` and `modem_sim/`.
-- The empty function skeletons (`analysis/analysis.py`, `modem_sim/modem.py`) and both `selfcheck.py` files with their expected values.
-- Version 1.2: the `listen` command in the firmware, `tools/pen.py` (driver for the Waveshare pens, including
-  the synchronised interferer and the delay measurement), the made-up pen in `sim/sim.cpp`, `docs/WAVESHARE.md`
-  and stage 12 of the analysis worksheet. The idea of the four pen tests was proposed by the tool and chosen by us.
+- The text of `README.md` and of the files in `docs/`, including the step lists for the pen tests.
+- The worksheet `analysis/README.md`, the empty function skeleton that `analysis/analysis.py` started from,
+  and `analysis/selfcheck.py` with its expected values.
+- The idea of the four pen tests and of listening for other LoRa devices was proposed by the tool and chosen by us.
+- Support during testing: step-by-step instructions for each measurement, a check of all log files for
+  completeness on 13 December, and explanations in chat of what individual log lines show (for example the
+  header fields of a LoRaWAN packet and the reading of the interferer run).
 
 ## What we did ourselves
 
 - Chose the topic, the measurement spots and the settings to compare.
-- Flashed the boards, carried out all measurements, wrote the notes.
-- Wrote the bodies of every function in `analysis/analysis.py` and all plotting and statistics code.
-- Wrote `modem_sim/modem.py` and its experiments.
-- Wrote the motion detector and the collision and adaptive-link analysis.
-- Interpreted the results, wrote the demonstrator tutorial and the slides.
-- Changes we made to the firmware or the logger: (list them, with the reason).
+- Flashed the boards and carried out every measurement in `logs/` and `firmware/logs/`.
+- Decided which experiments to run, which to drop and which to present.
+- Interpretation of the results, the slides and the description of the permanent demonstrator.
+- TO CONFIRM: who wrote the function bodies now in `analysis/analysis.py` and the plotting code. If an AI tool
+  wrote them, move this line to the section above and name the tool.
+- We made no changes to the firmware or the logger.
 
-## How we checked the AI-built parts
+## How the AI-built parts were checked
 
-- read `bench.h` and `plan.h` together and walked through one sweep by hand.
-- compared the measured time on air with our own formula from stage 1.
-- ran `plan` and checked the pause between packets against the 10 % rule.
+- By the tool itself: the firmware logic in the PC simulation, the logger against a simulated board, `pen.py`
+  against a simulated pen.
+- By us: every tool was run on the real boards and pens. The logs show that the counters of sender and
+  receiver agree and that the measured time on air matches the firmware's formula to within 0.3 ms.
+- Known flaws found this way are listed under "Limits" in `README.md`.
 
 ## What we can explain and reconstruct
 

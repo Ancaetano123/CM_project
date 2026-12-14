@@ -33,7 +33,6 @@ Hardware: 2 Heltec WiFi LoRa 32 V4, 1 Arduino Nesso N1, 2 Waveshare USB-TO-LoRa-
 | `sim/` | PC simulation that runs the same test logic without hardware. Used to test the firmware. |
 | `sample_data/` | SIMULATED logs for trying out analysis code. Never a result. |
 | `analysis/` | Worksheet (12 stages), analysis functions and a self-check with known answers. |
-| `modem_sim/` | Worksheet and skeleton for a LoRa modem simulation. |
 | `docs/` | How it works, log format, measurement plan, pen tests, AI-use statement. |
 | `logs/`, `firmware/logs/` | Our measurements, one folder per board and logger session. |
 
@@ -77,7 +76,7 @@ All runs: 125 kHz, coding rate 4/5, 20-byte packets, 14 dBm unless stated. Folde
 | 7 | Pen as a foreign interferer | `pen.py hit` transmits on top of every second packet of `run freq=866.0 sf=7 pwr=14,10,4 n=40` | 57 packets hit, 11 lost. None of the 63 untouched packets was lost. Once the pen was the stronger signal, every hit packet was lost (capture effect). | `*_node1_jam`, `*_pen_hit_jam` |
 | 8 | Pen crystal drift | Pen sends 110 messages, Heltec logs the frequency offset of each; pen taken outside into the cold and back | 109 heard. Offset about -2.3 kHz (-2.7 ppm) indoors, about -4.1 kHz (-4.7 ppm) in the cold, then slowly back toward -3.3 kHz. A few readings are outliers. | `*_pen_drift*` |
 | 9 | Pen to pen, and chat | `pen.py send` / `recv`, then `pen.py chat` on two laptops | 19 of 19 in both directions (the first message after set-up is never sent by the pen). Chat works; text is limited to plain ASCII. | `*_pen_send_desk`, `*_pen_recv_desk`, `*_pen_chat*` |
-| 10 | Other LoRa devices in the air | `sniff.py`: `listen` on 868.1, 868.3, 868.5 MHz, SF7 to SF12, LoRaWAN sync word | At home: 9 hours, 54 settings, no packet. On campus: results to be added. | `*_city_sniff` |
+| 10 | Other LoRa devices in the air | `sniff.py`: `listen` on 868.1, 868.3, 868.5 MHz, SF7 to SF12, LoRaWAN sync word | At home: 9 hours, 54 settings, no packet. On campus (DETI, ground floor): 1 hour, 35 settings, 2 messages from 2 different devices of The Things Network (SF8 and SF9, about -96 dBm). |
 
 ## Rules the tools keep
 
