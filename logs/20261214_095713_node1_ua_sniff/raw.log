@@ -1,0 +1,283 @@
+2026-12-14T09:57:13.485,BOOT,fw=1.2,id=1,board=heltec_v4,radiolib=8.0.0,radio=ok,code=0,fem=KCT8103L,fem_detected=KCT8103L,tcxo_v=1.8,lna=0,pwr_min_dbm=4,pwr_max_dbm=14
+2026-12-14T09:57:13.563,# rendezvous: 869.525 MHz, 125 kHz, SF12, 4/5, 14 dBm (869.4-869.65 MHz, 10 %)
+2026-12-14T09:57:23.200,NOTE,sniff start: freqs=868.1,868.3,868.5 sfs=7,8,9,10,11,12 sync=0x34 bw=125 dwell=100s
+2026-12-14T09:57:23.204,# no test is running
+2026-12-14T09:57:25.206,LISTEN,start,freq_hz=868100000,sf=7,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T09:57:25.207,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T09:57:44.799,NOTE,lecture room, DETI Ground Floor, board on the desk
+2026-12-14T09:59:05.206,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T09:59:05.207,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T09:59:05.207,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T09:59:08.208,LISTEN,start,freq_hz=868100000,sf=8,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T09:59:08.208,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T09:59:40.050,SENSE,270215053,868100000,8,125000,0x34,0,preamble_only
+2026-12-14T10:00:48.208,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=1,header_error=0
+2026-12-14T10:00:48.209,LISTEN,end,packets=0,crc_fail=0,preamble_only=1,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:00:48.209,# no packet, but 1 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:00:51.211,LISTEN,start,freq_hz=868100000,sf=9,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:00:51.213,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:02:31.211,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:02:31.212,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:02:31.212,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:02:34.214,LISTEN,start,freq_hz=868100000,sf=10,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:02:34.214,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:04:14.214,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:04:14.215,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:04:14.215,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:04:17.231,LISTEN,start,freq_hz=868100000,sf=11,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:04:17.232,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:05:22.336,SENSE,612505054,868100000,11,125000,0x34,0,preamble_only
+2026-12-14T10:05:40.816,SENSE,630985051,868100000,11,125000,0x34,0,preamble_only
+2026-12-14T10:05:57.231,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=2,header_error=0
+2026-12-14T10:05:57.232,LISTEN,end,packets=0,crc_fail=0,preamble_only=2,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:05:57.232,# no packet, but 2 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:06:00.234,LISTEN,start,freq_hz=868100000,sf=12,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:06:00.235,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:06:06.908,SENSE,657077053,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:07:19.837,SENSE,730007057,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:07:31.662,SENSE,741832051,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:07:40.234,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=3,header_error=0
+2026-12-14T10:07:40.235,LISTEN,end,packets=0,crc_fail=0,preamble_only=3,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:07:40.235,# no packet, but 3 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:07:43.238,LISTEN,start,freq_hz=868300000,sf=7,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:07:43.238,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:09:23.237,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:09:23.238,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:09:23.239,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:09:26.241,LISTEN,start,freq_hz=868300000,sf=8,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:09:26.241,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:11:06.240,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:11:06.241,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:11:06.242,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:11:09.244,LISTEN,start,freq_hz=868300000,sf=9,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:11:09.244,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:12:49.244,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:12:49.245,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:12:49.245,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:12:52.246,LISTEN,start,freq_hz=868300000,sf=10,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:12:52.246,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:14:32.246,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:14:32.247,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:14:32.247,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:14:35.268,LISTEN,start,freq_hz=868300000,sf=11,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:14:35.268,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:15:48.238,SENSE,1238412056,868300000,11,125000,0x34,0,preamble_only
+2026-12-14T10:16:15.268,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=1,header_error=0
+2026-12-14T10:16:15.269,LISTEN,end,packets=0,crc_fail=0,preamble_only=1,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:16:15.269,# no packet, but 1 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:16:18.281,LISTEN,start,freq_hz=868300000,sf=12,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:16:18.281,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:16:20.203,SENSE,1270377053,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:16:43.522,SENSE,1293697050,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:02.563,SENSE,1312738052,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:18.051,SENSE,1328226055,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:20.603,SENSE,1330778050,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:24.200,SENSE,1334375058,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:26.521,SENSE,1336696057,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:34.870,SENSE,1345045047,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:43.703,SENSE,1353878047,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:47.597,SENSE,1357772050,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:48.939,SENSE,1359114046,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:17:58.281,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=11,header_error=0
+2026-12-14T10:17:58.282,LISTEN,end,packets=0,crc_fail=0,preamble_only=11,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:17:58.282,# no packet, but 11 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:18:01.301,LISTEN,start,freq_hz=868500000,sf=7,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:18:01.301,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:18:39.556,SENSE,1409731055,868500000,7,125000,0x34,0,preamble_only
+2026-12-14T10:19:41.301,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=1,header_error=0
+2026-12-14T10:19:41.302,LISTEN,end,packets=0,crc_fail=0,preamble_only=1,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:19:41.303,# no packet, but 1 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:19:44.321,LISTEN,start,freq_hz=868500000,sf=8,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:19:44.321,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:21:24.321,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:21:24.322,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:21:24.322,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:21:27.324,LISTEN,start,freq_hz=868500000,sf=9,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:21:27.324,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:22:17.388,HEAR,1627557084,868500000,9,125000,0x34,0,36,-95.0,4.50,94,1,800FB60B2680A92C02A7C7DB79B0BFFAA47403E93AAC69D857826DDC1F7521D7BE691F63,............y....t..:.i.W.m..u!..i.c
+2026-12-14T10:23:07.324,LISTEN,step,1,sync=0x34,iq=0,packets=1,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:23:07.325,LISTEN,end,packets=1,crc_fail=0,preamble_only=0,header_error=0,found_sync=0x34,found_iq=0
+2026-12-14T10:23:10.326,LISTEN,start,freq_hz=868500000,sf=10,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:23:10.327,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:24:50.326,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:24:50.327,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:24:50.327,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:24:53.329,LISTEN,start,freq_hz=868500000,sf=11,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:24:53.330,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:25:10.420,SENSE,1800599057,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:25:23.521,SENSE,1813700056,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:25:38.514,SENSE,1828693057,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:25:39.845,SENSE,1830024051,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:26:25.505,SENSE,1875685051,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:26:27.276,SENSE,1877456055,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:26:29.069,SENSE,1879249051,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:26:33.329,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=7,header_error=0
+2026-12-14T10:26:33.330,LISTEN,end,packets=0,crc_fail=0,preamble_only=7,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:26:33.331,# no packet, but 7 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:26:36.332,LISTEN,start,freq_hz=868500000,sf=12,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:26:36.333,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:26:42.544,SENSE,1892724059,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:26:47.230,SENSE,1897410048,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:26:53.115,SENSE,1903295050,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:26:56.624,SENSE,1906804043,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:00.771,SENSE,1910951046,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:04.302,SENSE,1914482049,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:08.988,SENSE,1919168052,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:10.946,SENSE,1921126053,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:12.937,SENSE,1923117053,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:15.390,SENSE,1925570053,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:17.414,SENSE,1927594057,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:19.108,SENSE,1929288052,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:21.429,SENSE,1931609050,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:26.885,SENSE,1937065053,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:30.097,SENSE,1940277051,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:33.199,SENSE,1943379057,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:40.151,SENSE,1950331050,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:44.264,SENSE,1954445053,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:48.059,SENSE,1958240054,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:55.132,SENSE,1965313056,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:56.562,SENSE,1966743058,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:27:59.995,SENSE,1970175057,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:28:02.183,SENSE,1972364050,868500000,12,125000,0x34,0,preamble_only
+2026-12-14T10:28:16.333,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=23,header_error=0
+2026-12-14T10:28:16.334,LISTEN,end,packets=0,crc_fail=0,preamble_only=23,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:28:16.334,# no packet, but 23 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:28:19.335,LISTEN,start,freq_hz=868100000,sf=7,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:28:19.335,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:29:59.334,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:29:59.344,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:29:59.345,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:30:02.338,LISTEN,start,freq_hz=868100000,sf=8,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:30:02.338,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:30:14.512,SENSE,2104693052,868100000,8,125000,0x34,0,preamble_only
+2026-12-14T10:30:16.676,HEAR,2106849200,868100000,8,125000,0x34,0,43,-99.0,4.50,89,1,40C1460B2680212B026BD1867419F2BCB9E52A676DDEA44AF08A2BA789816884C8C2B7324C194AD5C752DC,@.F...!+.k..t.....*gm..J..+...h....2L.J..R.
+2026-12-14T10:30:22.900,HEAR,2113072423,868100000,8,125000,0x34,0,43,-96.0,6.75,73,1,40C1460B2680212B026BD1867419F2BCB9E52A676DDEA44AF08A2BA789816884C8C2B7324C194AD5C752DC,@.F...!+.k..t.....*gm..J..+...h....2L.J..R.
+2026-12-14T10:30:25.143,SENSE,2115325050,868100000,8,125000,0x34,0,preamble_only
+2026-12-14T10:31:09.220,SENSE,2159402055,868100000,8,125000,0x34,0,preamble_only
+2026-12-14T10:31:42.338,LISTEN,step,1,sync=0x34,iq=0,packets=2,crc_fail=0,preamble_only=3,header_error=0
+2026-12-14T10:31:42.339,LISTEN,end,packets=2,crc_fail=0,preamble_only=3,header_error=0,found_sync=0x34,found_iq=0
+2026-12-14T10:31:45.352,LISTEN,start,freq_hz=868100000,sf=9,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:31:45.352,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:33:25.352,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:33:25.352,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:33:25.353,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:33:28.354,LISTEN,start,freq_hz=868100000,sf=10,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:33:28.354,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:35:08.354,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:35:08.354,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:35:08.355,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:35:11.356,LISTEN,start,freq_hz=868100000,sf=11,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:35:11.357,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:36:45.545,SENSE,2495730057,868100000,11,125000,0x34,0,preamble_only
+2026-12-14T10:36:51.356,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=1,header_error=0
+2026-12-14T10:36:51.357,LISTEN,end,packets=0,crc_fail=0,preamble_only=1,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:36:51.357,# no packet, but 1 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:36:54.359,LISTEN,start,freq_hz=868100000,sf=12,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:36:54.359,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:37:00.571,SENSE,2510756060,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:37:03.937,SENSE,2514122057,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:37:14.321,SENSE,2524506056,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:37:59.244,SENSE,2569430054,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:38:09.100,SENSE,2579286052,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:38:13.753,SENSE,2583939056,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:38:18.131,SENSE,2588317054,868100000,12,125000,0x34,0,preamble_only
+2026-12-14T10:38:34.359,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=7,header_error=0
+2026-12-14T10:38:34.360,LISTEN,end,packets=0,crc_fail=0,preamble_only=7,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:38:34.360,# no packet, but 7 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:38:37.382,LISTEN,start,freq_hz=868300000,sf=7,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:38:37.382,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:39:03.141,SENSE,2633327054,868300000,7,125000,0x34,0,preamble_only
+2026-12-14T10:39:10.115,SENSE,2640301051,868300000,7,125000,0x34,0,preamble_only
+2026-12-14T10:39:59.526,SENSE,2689713057,868300000,7,125000,0x34,0,preamble_only
+2026-12-14T10:40:17.382,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=3,header_error=0
+2026-12-14T10:40:17.383,LISTEN,end,packets=0,crc_fail=0,preamble_only=3,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:40:17.383,# no packet, but 3 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:40:20.394,LISTEN,start,freq_hz=868300000,sf=8,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:40:20.394,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:42:00.394,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:42:00.395,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:42:00.396,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:42:03.414,LISTEN,start,freq_hz=868300000,sf=9,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:42:03.414,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:43:43.414,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:43:43.415,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:43:43.415,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:43:46.442,LISTEN,start,freq_hz=868300000,sf=10,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:43:46.443,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:45:26.442,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:45:26.443,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:45:26.443,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:45:29.444,LISTEN,start,freq_hz=868300000,sf=11,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:45:29.445,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:45:35.821,SENSE,3026011045,868300000,11,125000,0x34,0,preamble_only
+2026-12-14T10:46:28.896,SENSE,3079086055,868300000,11,125000,0x34,0,preamble_only
+2026-12-14T10:46:33.978,SENSE,3084168057,868300000,11,125000,0x34,0,preamble_only
+2026-12-14T10:46:52.248,SENSE,3102439058,868300000,11,125000,0x34,0,preamble_only
+2026-12-14T10:47:09.444,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=4,header_error=0
+2026-12-14T10:47:09.445,LISTEN,end,packets=0,crc_fail=0,preamble_only=4,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:47:09.445,# no packet, but 4 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:47:12.446,LISTEN,start,freq_hz=868300000,sf=12,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:47:12.447,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:47:31.275,SENSE,3141466057,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:47:56.828,SENSE,3167019051,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:48:15.956,SENSE,3186148053,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:48:18.508,SENSE,3188700051,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:48:34.271,SENSE,3204463047,868300000,12,125000,0x34,0,preamble_only
+2026-12-14T10:48:52.446,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=5,header_error=0
+2026-12-14T10:48:52.447,LISTEN,end,packets=0,crc_fail=0,preamble_only=5,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:48:52.448,# no packet, but 5 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:48:55.459,LISTEN,start,freq_hz=868500000,sf=7,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:48:55.460,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:48:58.206,SENSE,3228398059,868500000,7,125000,0x34,0,preamble_only
+2026-12-14T10:50:35.459,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=1,header_error=0
+2026-12-14T10:50:35.460,LISTEN,end,packets=0,crc_fail=0,preamble_only=1,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:50:35.461,# no packet, but 1 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:50:38.484,LISTEN,start,freq_hz=868500000,sf=8,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:50:38.485,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:52:18.484,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:52:18.486,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:52:18.488,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:52:21.489,LISTEN,start,freq_hz=868500000,sf=9,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:52:21.490,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:54:01.488,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:54:01.489,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:54:01.490,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:54:04.492,LISTEN,start,freq_hz=868500000,sf=10,bw_hz=125000,steps=1,step_s=100,total_s=100
+2026-12-14T10:54:04.492,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:55:44.492,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:55:44.492,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:55:44.493,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T10:55:47.518,LISTEN,start,freq_hz=868500000,sf=11,bw_hz=125000,steps=1,step_s=95,total_s=95
+2026-12-14T10:55:47.518,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:56:28.885,SENSE,3679081059,868500000,11,125000,0x34,0,preamble_only
+2026-12-14T10:57:22.518,LISTEN,step,1,sync=0x34,iq=0,packets=0,crc_fail=0,preamble_only=1,header_error=0
+2026-12-14T10:57:22.518,LISTEN,end,packets=0,crc_fail=0,preamble_only=1,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:57:22.519,# no packet, but 1 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T10:57:25.519,# no test is running
+2026-12-14T10:57:25.521,NOTE,sniff end after 35 settings
+2026-12-14T10:57:26.195,NOTE,sniff start: freqs=868.1,869.525 sfs=7,8,9,10,11,12 sync=0x12 bw=125 dwell=150s
+2026-12-14T10:57:26.198,# no test is running
+2026-12-14T10:57:28.222,LISTEN,start,freq_hz=868100000,sf=7,bw_hz=125000,steps=1,step_s=150,total_s=150
+2026-12-14T10:57:28.222,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T10:59:58.221,LISTEN,step,1,sync=0x12,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T10:59:58.222,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T10:59:58.223,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T11:00:01.224,LISTEN,start,freq_hz=868100000,sf=8,bw_hz=125000,steps=1,step_s=150,total_s=150
+2026-12-14T11:00:01.224,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T11:01:28.065,SENSE,3978264052,868100000,8,125000,0x12,0,preamble_only
+2026-12-14T11:02:16.894,SENSE,4027093054,868100000,8,125000,0x12,0,preamble_only
+2026-12-14T11:02:31.224,LISTEN,step,1,sync=0x12,iq=0,packets=0,crc_fail=0,preamble_only=2,header_error=0
+2026-12-14T11:02:31.225,LISTEN,end,packets=0,crc_fail=0,preamble_only=2,header_error=0,found_sync=none,found_iq=none
+2026-12-14T11:02:31.225,# no packet, but 2 preambles: LoRa with this SF and bandwidth is on the air here with another sync word (try scan=1 or scan=all), or it was noise
+2026-12-14T11:02:34.227,LISTEN,start,freq_hz=868100000,sf=9,bw_hz=125000,steps=1,step_s=150,total_s=150
+2026-12-14T11:02:34.227,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T11:05:04.226,LISTEN,step,1,sync=0x12,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T11:05:04.227,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T11:05:04.228,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T11:05:07.229,LISTEN,start,freq_hz=868100000,sf=10,bw_hz=125000,steps=1,step_s=150,total_s=150
+2026-12-14T11:05:07.230,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.
+2026-12-14T11:07:37.229,LISTEN,step,1,sync=0x12,iq=0,packets=0,crc_fail=0,preamble_only=0,header_error=0
+2026-12-14T11:07:37.230,LISTEN,end,packets=0,crc_fail=0,preamble_only=0,header_error=0,found_sync=none,found_iq=none
+2026-12-14T11:07:37.230,# nothing at all: other frequency, SF or bandwidth, mirrored chirps (iq=1), or nothing was sent
+2026-12-14T11:07:40.232,LISTEN,start,freq_hz=868100000,sf=11,bw_hz=125000,steps=1,step_s=150,total_s=150
+2026-12-14T11:07:40.232,# receive only: nothing is transmitted. Until this ends the board hears no START and no hello. 'stop' ends it.

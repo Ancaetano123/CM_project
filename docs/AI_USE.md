@@ -25,8 +25,6 @@ analyses as your own. This file says what was what in this project.
 
 ## What we did ourselves
 
-(Fill in. Examples of what belongs here if it is true.)
-
 - Chose the topic, the measurement spots and the settings to compare.
 - Flashed the boards, carried out all measurements, wrote the notes.
 - Wrote the bodies of every function in `analysis/analysis.py` and all plotting and statistics code.
@@ -37,9 +35,9 @@ analyses as your own. This file says what was what in this project.
 
 ## How we checked the AI-built parts
 
-- (For example: read `bench.h` and `plan.h` together and walked through one sweep by hand.)
-- (For example: compared the measured time on air with our own formula from stage 1.)
-- (For example: ran `plan` and checked the pause between packets against the 10 % rule.)
+- read `bench.h` and `plan.h` together and walked through one sweep by hand.
+- compared the measured time on air with our own formula from stage 1.
+- ran `plan` and checked the pause between packets against the 10 % rule.
 
 ## What we can explain and reconstruct
 
