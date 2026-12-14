@@ -3,3 +3,5 @@ pc_time,node,site,text
 2026-12-14T09:57:44.799,1,ua_sniff,"lecture room, DETI Ground Floor, board on the desk"
 2026-12-14T10:57:25.521,1,ua_sniff,"sniff end after 35 settings"
 2026-12-14T10:57:26.195,1,ua_sniff,"sniff start: freqs=868.1,869.525 sfs=7,8,9,10,11,12 sync=0x12 bw=125 dwell=150s"
+2026-12-14T11:27:28.377,1,ua_sniff,"sniff end after 12 settings"
+2026-12-14T11:27:28.816,1,ua_sniff,"sniff start: freqs=869.525 sfs=11 sync=0x2B bw=250 dwell=900s"
